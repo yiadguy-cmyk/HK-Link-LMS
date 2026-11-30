@@ -1,7 +1,5 @@
 """FR-02: driver assignment and vehicle-capacity checks."""
 
-import pytest
-
 
 def test_assign_driver(client, login):
     login()
@@ -20,10 +18,6 @@ def test_assign_unknown_driver_returns_404(client, login):
     assert response.status_code == 404
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason="BUG-04: FR-02 requires the assignment to respect maxCapacityKg",
-)
 def test_assign_rejects_overweight_shipment(client, login, shipment_payload):
     login()
     created = client.post("/api/shipments", json=shipment_payload(weightKg=90))

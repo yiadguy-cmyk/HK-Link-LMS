@@ -1,7 +1,5 @@
 """FR-07 / FR-08 / NFR-04: public tracking, negative lookups and data exposure."""
 
-import pytest
-
 
 def test_track_existing_shipment(client):
     response = client.get("/api/public/track/LMS-2026-001")
@@ -22,10 +20,6 @@ def test_track_unknown_identifier_returns_404(client):
     assert body["code"] == 404
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason="BUG-06: public endpoint exposes full receiver contact details (NFR-04)",
-)
 def test_public_payload_masks_contact_details(client):
     body = client.get("/api/public/track/LMS-2026-002").get_json()
     assert "*" in body["shipment"]["receiverPhone"]
