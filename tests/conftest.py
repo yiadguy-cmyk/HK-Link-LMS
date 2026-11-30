@@ -1,13 +1,18 @@
 """
 Test fixtures for the HK-Link LMS API.
 
-Each test gets an isolated SQLite database so the demo data in hk_link_lms.db is
-never touched. app.py keeps DB_PATH at module level, so it is monkeypatched here
-before the schema is created.
+Each test runs against a throw-away SQLite file so the demo data in
+hk_link_lms.db is never touched. app.py keeps DB_PATH at module level, so it is
+monkeypatched here before the schema is created.
+
+Note: a plain tempfile is used instead of pytest's tmp_path so the suite also
+runs in restricted environments where creating directories under the system
+temp root is not permitted.
 """
 
 import os
 import sys
+import tempfile
 
 import pytest
 
@@ -17,12 +22,21 @@ import app as app_module
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(app_module, "DB_PATH", str(tmp_path / "test.db"))
+def client(monkeypatch):
+    handle, db_path = tempfile.mkstemp(prefix="lms-test-", suffix=".db")
+    os.close(handle)
+
+    monkeypatch.setattr(app_module, "DB_PATH", db_path)
     app_module.init_db(force_reset=True)
     app_module.app.config.update(TESTING=True, SECRET_KEY="test-secret")
+
     with app_module.app.test_client() as test_client:
         yield test_client
+
+    try:
+        os.remove(db_path)
+    except OSError:
+        pass
 
 
 @pytest.fixture
