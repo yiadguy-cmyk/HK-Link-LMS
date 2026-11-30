@@ -5,6 +5,7 @@ Architecture: 3-Tier MVC (Presentation: HTML/Tailwind -> Business Logic: Flask R
 """
 
 import os
+import re
 import sqlite3
 from datetime import datetime
 from functools import wraps
@@ -311,6 +312,12 @@ def now_str():
     return datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
+def mask_phone(phone):
+    """Keep only the last four digits of a contact number (NFR-04 privacy)."""
+    digits = re.sub(r"\D", "", phone or "")
+    return f"****{digits[-4:]}" if len(digits) >= 4 else "****"
+
+
 def generate_next_tracking_id(conn):
     rows = conn.execute("SELECT id FROM shipments WHERE id LIKE 'LMS-2026-%'").fetchall()
     max_num = 0
@@ -453,6 +460,8 @@ def api_public_track(tracking_id):
         return jsonify({"error": f"Shipment Not Found ({tracking_id})", "code": 404}), 404
 
     order = build_shipment_dict(conn, row)
+    # NFR-04: the public endpoint must not disclose full contact details
+    order["receiverPhone"] = mask_phone(order.get("receiverPhone"))
     driver_info = None
     if order["driverId"]:
         drv = conn.execute(
@@ -461,6 +470,7 @@ def api_public_track(tracking_id):
         ).fetchone()
         if drv:
             driver_info = dict(drv)
+            driver_info["phone"] = mask_phone(driver_info.get("phone"))
     conn.close()
     return jsonify({"shipment": order, "driver": driver_info}), 200
 
@@ -520,7 +530,7 @@ def api_create_shipment():
         errors.append("Full Destination Address in Hong Kong is required.")
     try:
         weight = float(data.get("weightKg"))
-        if weight <= 0 or weight > 500:
+        if weight < 0.1 or weight > 500:
             errors.append("Parcel Weight must be a valid positive number between 0.1 kg and 500 kg.")
     except (TypeError, ValueError):
         errors.append("Parcel Weight must be a valid positive number between 0.1 kg and 500 kg.")
@@ -579,7 +589,7 @@ def api_update_shipment(order_id):
         errors.append("Full Destination Address in Hong Kong is required.")
     try:
         weight = float(data.get("weightKg"))
-        if weight <= 0 or weight > 500:
+        if weight < 0.1 or weight > 500:
             errors.append("Parcel Weight must be a valid positive number between 0.1 kg and 500 kg.")
     except (TypeError, ValueError):
         errors.append("Parcel Weight must be a valid positive number between 0.1 kg and 500 kg.")
@@ -588,10 +598,13 @@ def api_update_shipment(order_id):
         return jsonify({"error": "Validation failed", "details": errors}), 400
 
     conn = get_db()
-    existing = conn.execute("SELECT id FROM shipments WHERE id = ?", (order_id,)).fetchone()
+    existing = conn.execute("SELECT id, status FROM shipments WHERE id = ?", (order_id,)).fetchone()
     if not existing:
         conn.close()
         return jsonify({"error": "Shipment not found"}), 404
+    if existing["status"] == "Delivered":
+        conn.close()
+        return jsonify({"error": "Record locked: shipment already delivered (ePOD archived)."}), 409
 
     conn.execute(
         """
@@ -612,10 +625,13 @@ def api_update_shipment(order_id):
 @require_roles("admin")
 def api_delete_shipment(order_id):
     conn = get_db()
-    existing = conn.execute("SELECT id FROM shipments WHERE id = ?", (order_id,)).fetchone()
+    existing = conn.execute("SELECT id, status FROM shipments WHERE id = ?", (order_id,)).fetchone()
     if not existing:
         conn.close()
         return jsonify({"error": "Shipment not found"}), 404
+    if existing["status"] == "Delivered":
+        conn.close()
+        return jsonify({"error": "Record locked: shipment already delivered (ePOD archived)."}), 409
 
     conn.execute("DELETE FROM shipments WHERE id = ?", (order_id,))
     conn.commit()
@@ -641,6 +657,19 @@ def api_assign_driver(order_id):
         if not drv:
             conn.close()
             return jsonify({"error": "Driver not found"}), 404
+        if float(order["weightKg"]) > float(drv["maxCapacityKg"]):
+            conn.close()
+            return (
+                jsonify(
+                    {
+                        "error": (
+                            f"Assignment rejected: {order['weightKg']} kg exceeds "
+                            f"{drv['name']}'s vehicle capacity of {drv['maxCapacityKg']} kg."
+                        )
+                    }
+                ),
+                400,
+            )
 
     conn.execute("UPDATE shipments SET driverId = ? WHERE id = ?", (driver_id, order_id))
     if drv:
@@ -725,4 +754,4 @@ if __name__ == "__main__":
     print("  Admin Login:  admin / admin123")
     print("  Driver Login: driver_hui / driver123  (Hui Ka Hing 許家興)")
     print("=" * 65)
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=os.environ.get("LMS_DEBUG") == "1")
