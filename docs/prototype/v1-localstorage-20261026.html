@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HK-Link Logistics Management System (LMS) | COMP 3500SEF Prototype</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 selection:bg-blue-600 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR (ROLE SWITCHER + SE ARCHITECTURE HELPER + RESET)   -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        
+        <!-- Brand Logo & Course Tag -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
+              <i class="fa-solid fa-boxes-packing text-white text-lg"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-lg tracking-tight text-white">HK-Link LMS</span>
+                <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                  SE Project v2.4
+                </span>
+              </div>
+              <p class="text-xs text-slate-400">Hong Kong Smart Logistics & Dispatch System</p>
+            </div>
+          </div>
+
+          <!-- Mobile Action Buttons -->
+          <div class="flex items-center gap-2 md:hidden">
+            <button onclick="openSEModal()" class="p-2 rounded-lg bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 text-xs font-medium">
+              <i class="fa-solid fa-sitemap mr-1"></i>SE Info
+            </button>
+            <button onclick="confirmResetDemoData()" class="p-2 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 text-xs">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Actor / Role Switcher (Demonstrates Use Case Actors) -->
+        <div class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700 self-start md:self-auto w-full md:w-auto justify-between md:justify-start">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2.5 hidden lg:inline-block">
+            <i class="fa-solid fa-users-viewfinder mr-1 text-blue-400"></i>Actor Role:
+          </span>
+          <button
+            id="role-btn-admin"
+            onclick="switchRole('admin')"
+            class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-150 bg-blue-600 text-white shadow-sm"
+          >
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Admin / Manager</span>
+          </button>
+          <button
+            id="role-btn-driver"
+            onclick="switchRole('driver')"
+            class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-150 text-slate-300 hover:text-white hover:bg-slate-700/60"
+          >
+            <i class="fa-solid fa-truck-fast"></i>
+            <span>Driver / Courier</span>
+          </button>
+          <button
+            id="role-btn-customer"
+            onclick="switchRole('customer')"
+            class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-150 text-slate-300 hover:text-white hover:bg-slate-700/60"
+          >
+            <i class="fa-solid fa-magnifying-glass-location"></i>
+            <span>Customer Portal</span>
+          </button>
+        </div>
+
+        <!-- Desktop Utility Buttons: SE Architecture Info & Reset Data -->
+        <div class="hidden md:flex items-center space-x-2.5">
+          <button
+            onclick="openSEModal()"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/30 text-xs font-semibold transition"
+            title="View 3-Tier Architecture, UML State Lifecycle & Test Cases for Presentation"
+          >
+            <i class="fa-solid fa-diagram-project text-indigo-400"></i>
+            <span>SE Architecture Info</span>
+          </button>
+          <button
+            onclick="confirmResetDemoData()"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-medium transition"
+            title="Restore default Hong Kong mock shipments"
+          >
+            <i class="fa-solid fa-rotate-right text-slate-400"></i>
+            <span>Reset Demo Data</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Role Context Banner (Explains Active Use Cases during Live Demo) -->
+    <div class="bg-slate-950/80 border-t border-slate-800/80 px-4 py-1.5 text-xs text-slate-300">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div id="actor-context-banner" class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span><strong>Active Actor: Admin / Logistics Manager</strong> — Full access to KPI Analytics, Order CRUD Management, and Fleet Dispatching.</span>
+        </div>
+        <div class="text-[11px] font-mono text-slate-400 hidden sm:block">
+          Storage: <span class="text-emerald-400">LocalStorage Active</span> | Hub: <span class="text-blue-300">Kwai Chung Terminal 4</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT WORKSPACE                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: ADMIN / MANAGER PORTAL                                      -->
+    <!-- =================================================================== -->
+    <section id="view-admin" class="space-y-6 animate-fade-in">
+      
+      <!-- Admin Sub-Navigation Tabs + Create New Shipment CTA -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            onclick="switchAdminTab('dashboard')"
+            id="admin-tab-dashboard"
+            class="px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-900 text-white shadow-sm"
+          >
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Dashboard Overview</span>
+          </button>
+          <button
+            onclick="switchAdminTab('orders')"
+            id="admin-tab-orders"
+            class="px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100"
+          >
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Order Management (CRUD)</span>
+            <span id="badge-total-orders" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700 font-mono">0</span>
+          </button>
+          <button
+            onclick="switchAdminTab('dispatch')"
+            id="admin-tab-dispatch"
+            class="px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100"
+          >
+            <i class="fa-solid fa-route"></i>
+            <span>Fleet & Dispatch</span>
+            <span id="badge-pending-dispatch" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 font-mono">0</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            onclick="openOrderModal()"
+            class="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm shadow-sm hover:shadow transition"
+          >
+            <i class="fa-solid fa-plus"></i>
+            <span>Create New Shipment</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ----------------------------------------------------------------- -->
+      <!-- ADMIN SUB-VIEW 1A: DASHBOARD OVERVIEW                             -->
+      <!-- ----------------------------------------------------------------- -->
+      <div id="admin-panel-dashboard" class="space-y-6">
+        
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Total Shipments -->
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Shipments</p>
+              <p id="kpi-total" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+              <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                <i class="fa-solid fa-database text-blue-500"></i> Active in HK repository
+              </p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+          </div>
+
+          <!-- Pending Dispatch -->
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Pending Dispatch</p>
+              <p id="kpi-pending" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+              <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                <i class="fa-solid fa-clock text-amber-500"></i> Awaiting driver assignment
+              </p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+          </div>
+
+          <!-- In Transit -->
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">In Transit / Hub</p>
+              <p id="kpi-transit" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+              <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                <i class="fa-solid fa-truck-moving text-indigo-500"></i> Picked up, sorting or out
+              </p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-truck-fast"></i>
+            </div>
+          </div>
+
+          <!-- Delivered Today -->
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Completed / Delivered</p>
+              <p id="kpi-delivered" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+              <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                <i class="fa-solid fa-circle-check text-emerald-500"></i> Signed & verified POD
+              </p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-box-open"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics Row: Status Distribution & Fleet Utilization -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left: Shipment Lifecycle Status Distribution -->
+          <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">Shipment State Machine Distribution</h2>
+                  <p class="text-xs text-slate-500">Real-time breakdown across the 5 lifecycle stages</p>
+                </div>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700" id="analytics-total-weight">
+                  Total Payload: 0 kg
+                </span>
+              </div>
+
+              <!-- Progress bars container populated via JS -->
+              <div id="status-distribution-bars" class="space-y-3.5 mt-4"></div>
+            </div>
+
+            <!-- Priority Split Footer -->
+            <div class="mt-6 pt-4 border-t border-slate-100 grid grid-cols-2 gap-4">
+              <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-100 flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-bold uppercase text-rose-600">Express Priority</span>
+                  <p id="metric-express-count" class="text-lg font-bold text-slate-900">0 Orders</p>
+                </div>
+                <i class="fa-solid fa-bolt text-rose-500 text-xl"></i>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-bold uppercase text-slate-500">Standard Service</span>
+                  <p id="metric-standard-count" class="text-lg font-bold text-slate-900">0 Orders</p>
+                </div>
+                <i class="fa-solid fa-cube text-slate-400 text-xl"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Fleet Utilization & Driver Capacity -->
+          <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">Active Fleet & Driver Utilization</h2>
+                  <p class="text-xs text-slate-500">Assigned active orders vs vehicle load capacity</p>
+                </div>
+                <button onclick="switchAdminTab('dispatch')" class="text-xs font-semibold text-blue-600 hover:text-blue-800">
+                  Manage Dispatch <i class="fa-solid fa-arrow-right ml-0.5"></i>
+                </button>
+              </div>
+
+              <!-- Fleet list populated by JS -->
+              <div id="dashboard-fleet-list" class="space-y-3.5"></div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span><i class="fa-solid fa-warehouse text-blue-600 mr-1"></i> Primary Hub: Kwai Chung Logistics Centre</span>
+              <span id="fleet-overall-util" class="font-semibold text-slate-800">Utilization: 0%</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Quick Preview of Recent Orders on Dashboard -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Recent Shipments Activity</h2>
+              <p class="text-xs text-slate-500">Quick overview of latest orders — switch to Order Management for full search & filtering</p>
+            </div>
+            <button
+              onclick="switchAdminTab('orders')"
+              class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+            >
+              View All Shipments <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
+                  <th class="py-3 px-4">Tracking ID</th>
+                  <th class="py-3 px-4">Route (Origin <i class="fa-solid fa-arrow-right mx-1"></i> Destination)</th>
+                  <th class="py-3 px-4">Receiver</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Assigned Driver</th>
+                  <th class="py-3 px-4 text-right">Quick Action</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-recent-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ----------------------------------------------------------------- -->
+      <!-- ADMIN SUB-VIEW 1B: ORDER MANAGEMENT (FULL CRUD & FILTERING)       -->
+      <!-- ----------------------------------------------------------------- -->
+      <div id="admin-panel-orders" class="space-y-5 hidden">
+        
+        <!-- Filter & Search Controls Bar -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input
+              type="text"
+              id="order-search-input"
+              oninput="renderOrdersTable()"
+              placeholder="Search by Tracking ID (e.g., LMS-2026-001), Sender, Receiver, or District..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Status Filter -->
+            <select
+              id="order-status-filter"
+              onchange="renderOrdersTable()"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="ALL">All Lifecycle Statuses</option>
+              <option value="Order Created">1. Order Created</option>
+              <option value="Picked Up">2. Picked Up</option>
+              <option value="Sorting Hub (Kwai Chung)">3. Sorting Hub (Kwai Chung)</option>
+              <option value="Out for Delivery">4. Out for Delivery</option>
+              <option value="Delivered">5. Delivered</option>
+            </select>
+
+            <!-- Priority Filter -->
+            <select
+              id="order-priority-filter"
+              onchange="renderOrdersTable()"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="ALL">All Priorities</option>
+              <option value="Express">Express Only</option>
+              <option value="Standard">Standard Only</option>
+            </select>
+
+            <button
+              onclick="resetOrderFilters()"
+              class="px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition"
+              title="Clear search and filters"
+            >
+              <i class="fa-solid fa-filter-circle-xmark mr-1"></i>Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- CRUD Shipments Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Master Shipment Registry (CRUD Module)</h2>
+              <p id="order-table-count-label" class="text-xs text-slate-500">Showing all shipments</p>
+            </div>
+            <span class="text-xs font-mono text-slate-400 hidden sm:inline">Validation: Non-empty fields, Weight &gt; 0kg</span>
+          </div>
+
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                  <th class="py-3.5 px-4">Tracking ID</th>
+                  <th class="py-3.5 px-4">Sender & Origin</th>
+                  <th class="py-3.5 px-4">Receiver & Destination</th>
+                  <th class="py-3.5 px-4">Spec / Priority</th>
+                  <th class="py-3.5 px-4">Lifecycle Status</th>
+                  <th class="py-3.5 px-4">Assigned Driver</th>
+                  <th class="py-3.5 px-4 text-right">CRUD Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orders-crud-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ----------------------------------------------------------------- -->
+      <!-- ADMIN SUB-VIEW 1C: FLEET & DISPATCH MANAGEMENT                    -->
+      <!-- ----------------------------------------------------------------- -->
+      <div id="admin-panel-dispatch" class="space-y-6 hidden">
+        
+        <!-- Top Banner explaining State Transition Rule -->
+        <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-5 rounded-2xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+              State Machine Enforced
+            </span>
+            <h2 class="text-lg font-bold mt-1.5">Strict Shipment State Transition Lifecycle</h2>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Every status transition automatically appends a timestamped event and Hong Kong facility location to the shipment's audit log.
+            </p>
+          </div>
+          <!-- Visual 5-Step Pill Chain -->
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200">1. Order Created</span>
+            <i class="fa-solid fa-chevron-right text-slate-500 text-[10px]"></i>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-900/60 border border-blue-700 text-blue-200">2. Picked Up</span>
+            <i class="fa-solid fa-chevron-right text-slate-500 text-[10px]"></i>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-900/60 border border-indigo-700 text-indigo-200">3. Sorting Hub (Kwai Chung)</span>
+            <i class="fa-solid fa-chevron-right text-slate-500 text-[10px]"></i>
+            <span class="px-2.5 py-1 rounded-lg bg-purple-900/60 border border-purple-700 text-purple-200">4. Out for Delivery</span>
+            <i class="fa-solid fa-chevron-right text-slate-500 text-[10px]"></i>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-900/60 border border-emerald-700 text-emerald-200">5. Delivered</span>
+          </div>
+        </div>
+
+        <!-- Two Columns: Pending Driver Assignment & Active Lifecycle Controller -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left Column (5 cols): Unassigned / Pending Orders Queue -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-clipboard-user text-amber-500"></i>
+                  <span>Pending Driver Assignment</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Assign a courier truck to newly created orders</p>
+              </div>
+              <span id="dispatch-unassigned-count" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-800">0</span>
+            </div>
+            <div id="dispatch-unassigned-list" class="p-5 space-y-3.5 flex-1 max-h-[540px] overflow-y-auto custom-scrollbar"></div>
+          </div>
+
+          <!-- Right Column (7 cols): Active Shipments State Transition Controller -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-sliders text-blue-600"></i>
+                  <span>Live Dispatch & Lifecycle Controller</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Advance shipment state or re-assign vehicles across active orders</p>
+              </div>
+              <span class="text-xs text-slate-400 font-mono">Admin Override Mode</span>
+            </div>
+            <div id="dispatch-active-list" class="p-5 space-y-4 flex-1 max-h-[540px] overflow-y-auto custom-scrollbar"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: DRIVER / COURIER MOBILE & TABLET WORKSPACE                  -->
+    <!-- =================================================================== -->
+    <section id="view-driver" class="space-y-6 hidden animate-fade-in">
+      
+      <!-- Driver Header & Active Courier Selector -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-sm">
+            <i class="fa-solid fa-id-card-clip"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg font-bold text-slate-900">Courier Handheld Dispatch Console</h1>
+              <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-100 text-emerald-700">GPS Online</span>
+            </div>
+            <p class="text-xs text-slate-500">Select a driver profile below to inspect assigned manifest and execute status transitions</p>
+          </div>
+        </div>
+
+        <!-- Driver Profile Switcher -->
+        <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+          <label for="driver-actor-select" class="text-xs font-bold uppercase text-slate-500 px-2">Active Courier:</label>
+          <select
+            id="driver-actor-select"
+            onchange="renderDriverView()"
+            class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          ></select>
+        </div>
+      </div>
+
+      <!-- Driver Summary Banner -->
+      <div id="driver-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+      <!-- Driver Assigned Manifest List -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Assigned Delivery Manifest</h2>
+            <p class="text-xs text-slate-500">Tap the primary action button on each parcel to advance its state in the LMS database</p>
+          </div>
+          <span id="driver-vehicle-badge" class="text-xs font-mono px-3 py-1 rounded-lg bg-slate-100 text-slate-700 self-start sm:self-auto"></span>
+        </div>
+
+        <div id="driver-manifest-container" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: CUSTOMER TRACKING PORTAL                                    -->
+    <!-- =================================================================== -->
+    <section id="view-customer" class="space-y-6 hidden animate-fade-in">
+      
+      <!-- Hero Search Banner -->
+      <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white rounded-3xl p-6 sm:p-10 shadow-lg relative overflow-hidden">
+        <div class="max-w-3xl mx-auto text-center space-y-4 relative z-10">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30">
+            <i class="fa-solid fa-satellite-dish"></i> Real-Time Hong Kong Parcel Telemetry
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            Track Your Shipment Across Hong Kong
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
+            Enter your 12-character HK-Link Tracking ID below, or click any live demo tracking badge to inspect its 5-stage delivery timeline.
+          </p>
+
+          <!-- Search Input Bar -->
+          <div class="mt-6 flex flex-col sm:flex-row gap-2 max-w-xl mx-auto">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-barcode absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input
+                type="text"
+                id="customer-track-input"
+                onkeydown="if(event.key==='Enter') handleCustomerTrackSearch()"
+                placeholder="Enter Tracking ID (e.g., LMS-2026-001)"
+                class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white text-slate-900 font-mono text-sm font-semibold placeholder:font-sans placeholder:font-normal focus:outline-none focus:ring-4 focus:ring-blue-500/40 shadow-md"
+              />
+            </div>
+            <button
+              onclick="handleCustomerTrackSearch()"
+              class="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>Track Parcel</span>
+            </button>
+          </div>
+
+          <!-- Quick-Select Demo Tracking IDs (Great for Live Presentation) -->
+          <div class="pt-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1 text-amber-400"></i>Quick-Select Demo Tracking IDs (Click to Test):
+            </p>
+            <div id="customer-quick-pills" class="flex flex-wrap items-center justify-center gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tracking Result Display Container -->
+      <div id="customer-tracking-result" class="max-w-5xl mx-auto"></div>
+
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CREATE / EDIT SHIPMENT (ADMIN CRUD WITH VALIDATION)          -->
+  <!-- ===================================================================== -->
+  <div id="modal-order" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in my-8">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
+            <i class="fa-solid fa-box-archive text-sm"></i>
+          </div>
+          <div>
+            <h3 id="modal-order-title" class="text-base font-bold">Create New Shipment Order</h3>
+            <p class="text-[11px] text-slate-400">Form validation enforced before committing to LocalStorage</p>
+          </div>
+        </div>
+        <button onclick="closeOrderModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Form Body -->
+      <form id="form-shipment" onsubmit="handleSaveOrder(event)" novalidate class="p-6 space-y-4">
+        <input type="hidden" id="form-order-mode" value="create" />
+        
+        <!-- Validation Error Alert Box -->
+        <div id="form-error-box" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2.5">
+          <i class="fa-solid fa-triangle-exclamation text-rose-500 mt-0.5"></i>
+          <div id="form-error-text">Please complete all required fields correctly.</div>
+        </div>
+
+        <!-- Row 1: Auto Tracking ID & Priority & Weight -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tracking ID (Auto)</label>
+            <input
+              type="text"
+              id="form-tracking-id"
+              readonly
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 font-mono text-sm font-bold text-slate-700 cursor-not-allowed"
+            />
+          </div>
+          <div>
+            <label for="form-weight" class="block text-xs font-bold uppercase text-slate-600 mb-1">Weight (kg) <span class="text-rose-500">*</span></label>
+            <input
+              type="number"
+              id="form-weight"
+              step="0.1"
+              min="0.1"
+              max="500"
+              placeholder="e.g., 4.5"
+              required
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label for="form-priority" class="block text-xs font-bold uppercase text-slate-600 mb-1">Service Priority <span class="text-rose-500">*</span></label>
+            <select
+              id="form-priority"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="Standard">Standard (Next-Day HK)</option>
+              <option value="Express">Express (Same-Day Priority)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Sender Info -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-building-user"></i> Origin & Sender Information
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="form-sender-name" class="block text-xs font-semibold text-slate-700 mb-1">Sender Name / Company <span class="text-rose-500">*</span></label>
+              <input
+                type="text"
+                id="form-sender-name"
+                placeholder="e.g., Pacific Tech Electronics Ltd"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label for="form-origin-district" class="block text-xs font-semibold text-slate-700 mb-1">Origin HK Hub / District <span class="text-rose-500">*</span></label>
+              <select
+                id="form-origin-district"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="Kwai Chung Logistics Hub">Kwai Chung Logistics Hub</option>
+                <option value="Tsing Yi Cold & Dry Warehouse">Tsing Yi Cold & Dry Warehouse</option>
+                <option value="Chek Lap Kok Air Cargo Hub">Chek Lap Kok Air Cargo Hub</option>
+                <option value="Sha Tin Science Park">Sha Tin Science Park</option>
+                <option value="Central Business District">Central Business District</option>
+                <option value="Tsim Sha Tsui Commercial Hub">Tsim Sha Tsui Commercial Hub</option>
+                <option value="Kwun Tong Industrial Centre">Kwun Tong Industrial Centre</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Receiver Info -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-location-dot"></i> Destination & Receiver Information
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="form-receiver-name" class="block text-xs font-semibold text-slate-700 mb-1">Receiver Full Name <span class="text-rose-500">*</span></label>
+              <input
+                type="text"
+                id="form-receiver-name"
+                placeholder="e.g., Dr. Andrew Lam (MU)"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label for="form-receiver-phone" class="block text-xs font-semibold text-slate-700 mb-1">Receiver HK Contact Phone <span class="text-rose-500">*</span></label>
+              <input
+                type="text"
+                id="form-receiver-phone"
+                placeholder="e.g., +852 9123 4567"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+          <div>
+            <label for="form-dest-address" class="block text-xs font-semibold text-slate-700 mb-1">Full Destination Address (Hong Kong) <span class="text-rose-500">*</span></label>
+            <input
+              type="text"
+              id="form-dest-address"
+              placeholder="e.g., Block A, 30 Good Shepherd Street, Ho Man Tin, Kowloon"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        </div>
+
+        <!-- Row 4: Package Description & Optional Driver Assignment -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="form-package-desc" class="block text-xs font-bold uppercase text-slate-600 mb-1">Package Contents / Note</label>
+            <input
+              type="text"
+              id="form-package-desc"
+              placeholder="e.g., Optical Lab Sensors (Fragile)"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label for="form-assigned-driver" class="block text-xs font-bold uppercase text-slate-600 mb-1">Assign Driver (Optional)</label>
+            <select
+              id="form-assigned-driver"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            ></select>
+          </div>
+        </div>
+
+        <!-- Modal Footer Buttons -->
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onclick="closeOrderModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span id="form-submit-label">Create Shipment</span>
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: SE ARCHITECTURE & PRESENTATION CHEAT-SHEET MODAL             -->
+  <!-- ===================================================================== -->
+  <div id="modal-se-info" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in my-8">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-gradient-to-r from-indigo-900 to-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center">
+            <i class="fa-solid fa-graduation-cap text-indigo-300"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold">COMP 3500SEF — Software Engineering Architecture & Rubric Guide</h3>
+            <p class="text-xs text-indigo-200">Use this live diagram during your Week 10–12 Progress Review & Video Presentation</p>
+          </div>
+        </div>
+        <button onclick="closeSEModal()" class="text-slate-300 hover:text-white p-1.5 rounded-lg">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto custom-scrollbar text-slate-700">
+        
+        <!-- 1. 3-Tier Architecture Diagram -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2.5 flex items-center gap-1.5">
+            <i class="fa-solid fa-layer-group"></i> 1. System Architectural Design (3-Tier Architecture)
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm text-blue-950">Presentation Tier (UI)</span>
+                <i class="fa-solid fa-desktop text-blue-600"></i>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Responsive HTML5 & Tailwind CSS views tailored to 3 distinct <strong>Use Case Actors</strong>: Admin Dashboard/CRUD, Driver Handheld Console, and Customer Tracking Portal.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm text-indigo-950">Business Logic Tier</span>
+                <i class="fa-solid fa-gears text-indigo-600"></i>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                JavaScript controller enforcing <strong>Input Validation</strong>, automatic Tracking ID generation, Fleet Capacity calculation, and the strict <strong>5-Stage Finite State Machine</strong>.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm text-emerald-950">Data Persistence Tier</span>
+                <i class="fa-solid fa-database text-emerald-600"></i>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                JSON document store persisted in browser <code>localStorage</code> with relational foreign keys linking <code>Shipments</code>, <code>Drivers</code>, and <code>TrackingHistory[]</code> logs.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Requirement Engineering & Use Cases -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              <i class="fa-solid fa-list-check text-blue-600 mr-1"></i>2. Functional Requirements (FR)
+            </h4>
+            <ul class="text-xs space-y-1.5 text-slate-600">
+              <li><strong>FR-01 (Order CRUD):</strong> Admin can create, search, filter, edit, and delete shipments with field validation.</li>
+              <li><strong>FR-02 (Fleet Dispatch):</strong> Admin assigns available trucks/couriers to pending orders.</li>
+              <li><strong>FR-03 (State Lifecycle):</strong> Admin & Driver transition parcels strictly from <em>Order Created</em> to <em>Delivered</em>.</li>
+              <li><strong>FR-04 (Customer Tracking):</strong> Customers query by Tracking ID to view a timestamped Hong Kong route timeline.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              <i class="fa-solid fa-shield-halved text-indigo-600 mr-1"></i>3. Non-Functional Requirements (NFR)
+            </h4>
+            <ul class="text-xs space-y-1.5 text-slate-600">
+              <li><strong>NFR-01 (Usability):</strong> Role-based views prevent cognitive overload; mobile-responsive for couriers.</li>
+              <li><strong>NFR-02 (Reliability & Integrity):</strong> Invalid state jumps and negative/zero parcel weights are blocked.</li>
+              <li><strong>NFR-03 (Performance):</strong> Sub-50ms instant client-side filtering and timeline rendering.</li>
+              <li><strong>NFR-04 (Maintainability):</strong> Modular separation of state, rendering, and storage functions.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 3. Built-in Software Testing Cases (Can be demonstrated live!) -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-vial-circle-check"></i> 4. Live Verification & Software Testing Cases
+          </h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-600 uppercase">
+                <tr>
+                  <th class="py-2 px-3">Test ID</th>
+                  <th class="py-2 px-3">Test Scenario</th>
+                  <th class="py-2 px-3">Test Input / Action</th>
+                  <th class="py-2 px-3">Expected System Output</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="py-2 px-3 font-mono font-bold">TC-01</td>
+                  <td class="py-2 px-3">Form Validation (Negative Test)</td>
+                  <td class="py-2 px-3">Submit "Create New Shipment" with empty Receiver or Weight ≤ 0</td>
+                  <td class="py-2 px-3 text-emerald-700 font-medium">System blocks submission & displays error alert</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-mono font-bold">TC-02</td>
+                  <td class="py-2 px-3">State Transition Audit Trail</td>
+                  <td class="py-2 px-3">Advance order from "Picked Up" to "Sorting Hub (Kwai Chung)"</td>
+                  <td class="py-2 px-3 text-emerald-700 font-medium">Status updates & new HK timestamp appended to timeline</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-mono font-bold">TC-03</td>
+                  <td class="py-2 px-3">Invalid Tracking Search</td>
+                  <td class="py-2 px-3">Search <code>LMS-9999-999</code> in Customer Portal</td>
+                  <td class="py-2 px-3 text-emerald-700 font-medium">Displays user-friendly "Shipment Not Found" state</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <span class="text-xs text-slate-500">Tip: Screenshot these sections directly for your 1,000-word Project Report!</span>
+        <button onclick="closeSEModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">
+          Got It, Close Guide
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CUSTOM CONFIRMATION MODAL (NO NATIVE CONFIRM/ALERT USED)     -->
+  <!-- ===================================================================== -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">Confirm Action</h3>
+          <p id="confirm-modal-message" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button
+          onclick="closeConfirmModal()"
+          class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirm-modal-action-btn"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                          -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white border-t border-slate-200/80 py-4 px-4 sm:px-6 lg:px-8 mt-12">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <div>
+        <strong>HK-Link Logistics Management System (LMS)</strong> — COMP 3500SEF Software Engineering Prototype
+      </div>
+      <div class="flex items-center gap-4">
+        <span><i class="fa-solid fa-code-branch text-blue-500 mr-1"></i>Process: Agile Scrum Iteration</span>
+        <span><i class="fa-solid fa-layer-group text-indigo-500 mr-1"></i>Architecture: 3-Tier MVC Pattern</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT (3-TIER ARCHITECTURE LOGIC & PERSISTENCE)      -->
+  <!-- ===================================================================== -->
+  <script>
+    /*************************************************************************
+     * TIER 3: DATA PERSISTENCE LAYER & MOCK HONG KONG DATASET
+     *************************************************************************/
+    const STORAGE_KEY_ORDERS = 'hk_lms_orders_v2';
+    const STORAGE_KEY_COUNTER = 'hk_lms_counter_v2';
+
+    // Strict 5-stage lifecycle defined by system requirements
+    const LIFECYCLE_STAGES = [
+      'Order Created',
+      'Picked Up',
+      'Sorting Hub (Kwai Chung)',
+      'Out for Delivery',
+      'Delivered'
+    ];
+
+    // Pre-configured Hong Kong Fleet & Drivers
+    const HK_DRIVERS = [
+      {
+        id: 'DRV-101',
+        name: 'Chan Tai Man (陳大文)',
+        truckId: 'TRK-HK-101',
+        routeZone: 'Kowloon & Ho Man Tin',
+        phone: '+852 9188 2041',
+        maxCapacityKg: 120
+      },
+      {
+        id: 'DRV-204',
+        name: 'Wong Ka Wai (黃家偉)',
+        truckId: 'TRK-KLN-204',
+        routeZone: 'Hong Kong Island (Central / Wan Chai)',
+        phone: '+852 9302 7719',
+        maxCapacityKg: 100
+      },
+      {
+        id: 'DRV-308',
+        name: 'Lee Siu Lung (李小龍)',
+        truckId: 'TRK-NT-308',
+        routeZone: 'New Territories (Sha Tin / Tsuen Wan)',
+        phone: '+852 6421 8803',
+        maxCapacityKg: 150
+      },
+      {
+        id: 'DRV-402',
+        name: 'Ho Wan Sze (何韻詩)',
+        truckId: 'TRK-EXP-402',
+        routeZone: 'Cross-Harbour Express Priority',
+        phone: '+852 9811 5530',
+        maxCapacityKg: 80
+      }
+    ];
+
+    // Pre-populated realistic Hong Kong Logistics Shipments
+    function getInitialDemoOrders() {
+      return [
+        {
+          id: 'LMS-2026-001',
+          senderName: 'Pacific Semiconductor HK Ltd',
+          originDistrict: 'Sha Tin Science Park',
+          receiverName: 'Prof. Kenneth Wong (MU Computing Lab)',
+          receiverPhone: '+852 2768 6800',
+          destAddress: 'Block C, 30 Good Shepherd Street, Ho Man Tin, Kowloon',
+          weightKg: 14.5,
+          priority: 'Express',
+          packageDesc: 'AI Edge Server Blades (Fragile)',
+          status: 'Out for Delivery',
+          driverId: 'DRV-101',
+          createdAt: '2026-10-21 09:15',
+          estimatedDelivery: '2026-10-22 17:30',
+          history: [
+            {
+              stage: 'Order Created',
+              timestamp: '2026-10-21 09:15',
+              location: 'Sha Tin Science Park (Online Booking)',
+              note: 'Shipment order registered and barcode label generated.'
+            },
+            {
+              stage: 'Picked Up',
+              timestamp: '2026-10-21 11:40',
+              location: 'Sha Tin Science Park Phase 2',
+              note: 'Collected by courier Chan Tai Man (TRK-HK-101).'
+            },
+            {
+              stage: 'Sorting Hub (Kwai Chung)',
+              timestamp: '2026-10-21 16:05',
+              location: 'Kwai Chung Logistics Hub (Terminal 4)',
+              note: 'Scanned through automated optical sorting line; routed to Kowloon Bay/Ho Man Tin cage.'
+            },
+            {
+              stage: 'Out for Delivery',
+              timestamp: '2026-10-22 09:30',
+              location: 'Ho Man Tin / Princess Margaret Rd Corridor',
+              note: 'Out for final delivery with driver Chan Tai Man (+852 9188 2041).'
+            }
+          ]
+        },
+        {
+          id: 'LMS-2026-002',
+          senderName: 'Harbour Luxury Watch Group',
+          originDistrict: 'Tsim Sha Tsui Commercial Hub',
+          receiverName: 'Ms. Vivian Chow',
+          receiverPhone: '+852 9088 1122',
+          destAddress: 'Suite 3208, Two International Finance Centre (IFC), Central',
+          weightKg: 3.2,
+          priority: 'Express',
+          packageDesc: 'High-Value Retail Display Consignment',
+          status: 'Delivered',
+          driverId: 'DRV-402',
+          createdAt: '2026-10-20 10:00',
+          estimatedDelivery: '2026-10-21 15:00',
+          history: [
+            {
+              stage: 'Order Created',
+              timestamp: '2026-10-20 10:00',
+              location: 'Tsim Sha Tsui Canton Road Depot',
+              note: 'Express security manifest initialized.'
+            },
+            {
+              stage: 'Picked Up',
+              timestamp: '2026-10-20 11:15',
+              location: 'Tsim Sha Tsui Harbour City',
+              note: 'Picked up by Ho Wan Sze (TRK-EXP-402).'
+            },
+            {
+              stage: 'Sorting Hub (Kwai Chung)',
+              timestamp: '2026-10-20 14:20',
+              location: 'Kwai Chung Logistics Hub (High-Value Vault)',
+              note: 'Cleared security X-ray and cross-docked for HK Island Express.'
+            },
+            {
+              stage: 'Out for Delivery',
+              timestamp: '2026-10-21 10:05',
+              location: 'Central / Western Harbour Crossing',
+              note: 'Dispatched to Central IFC reception.'
+            },
+            {
+              stage: 'Delivered',
+              timestamp: '2026-10-21 13:48',
+              location: 'Suite 3208, Two IFC, Central',
+              note: 'Delivered and signed by Receiver (V. Chow). Proof of delivery archived.'
+            }
+          ]
+        },
+        {
+          id: 'LMS-2026-003',
+          senderName: 'Asia Cold-Chain Pharma Supply',
+          originDistrict: 'Tsing Yi Cold & Dry Warehouse',
+          receiverName: 'Queen Elizabeth Hospital Pharmacy',
+          receiverPhone: '+852 3506 8888',
+          destAddress: '30 Gascoigne Road, King\'s Park, Yau Ma Tei, Kowloon',
+          weightKg: 28.0,
+          priority: 'Express',
+          packageDesc: 'Temperature-Controlled Medical Reagents (2-8°C)',
+          status: 'Sorting Hub (Kwai Chung)',
+          driverId: 'DRV-101',
+          createdAt: '2026-10-22 07:45',
+          estimatedDelivery: '2026-10-22 19:00',
+          history: [
+            {
+              stage: 'Order Created',
+              timestamp: '2026-10-22 07:45',
+              location: 'Tsing Yi Cold & Dry Warehouse',
+              note: 'Cold-chain telemetry sensor paired with shipment.'
+            },
+            {
+              stage: 'Picked Up',
+              timestamp: '2026-10-22 09:10',
+              location: 'Tsing Yi Logistics Bay 12',
+              note: 'Loaded onto insulated truck TRK-HK-101.'
+            },
+            {
+              stage: 'Sorting Hub (Kwai Chung)',
+              timestamp: '2026-10-22 10:35',
+              location: 'Kwai Chung Logistics Hub (Cold Zone B)',
+              note: 'Undergoing hub consolidation for afternoon Kowloon hospital run.'
+            }
+          ]
+        },
+        {
+          id: 'LMS-2026-004',
+          senderName: 'Global Air Freight Forwarders',
+          originDistrict: 'Chek Lap Kok Air Cargo Hub',
+          receiverName: 'Mr. Marcus Leung (Apex Retail)',
+          receiverPhone: '+852 6123 9980',
+          destAddress: 'Unit 1105, Millennium City 5, 418 Kwun Tong Road, Kwun Tong',
+          weightKg: 42.0,
+          priority: 'Standard',
+          packageDesc: 'Imported Apparel Sample Cartons (6 Boxes)',
+          status: 'Picked Up',
+          driverId: 'DRV-308',
+          createdAt: '2026-10-22 08:20',
+          estimatedDelivery: '2026-10-23 18:00',
+          history: [
+            {
+              stage: 'Order Created',
+              timestamp: '2026-10-22 08:20',
+              location: 'Chek Lap Kok Air Cargo Terminal (AAT)',
+              note: 'Customs clearance completed; domestic waybill issued.'
+            },
+            {
+              stage: 'Picked Up',
+              timestamp: '2026-10-22 11:00',
+              location: 'Chek Lap Kok Cargo Apron',
+              note: 'Collected by driver Lee Siu Lung (TRK-NT-308); en route to Kwai Chung.'
+            }
+          ]
+        },
+        {
+          id: 'LMS-2026-005',
+          senderName: 'Kowloon Book & Media Press',
+          originDistrict: 'Kwun Tong Industrial Centre',
+          receiverName: 'HKMU Library Acquisitions Dept',
+          receiverPhone: '+852 2768 6777',
+          destAddress: '30 Good Shepherd Street, Ho Man Tin, Kowloon',
+          weightKg: 19.5,
+          priority: 'Standard',
+          packageDesc: 'Software Engineering Reference Textbooks (30 Copies)',
+          status: 'Order Created',
+          driverId: '',
+          createdAt: '2026-10-22 11:50',
+          estimatedDelivery: '2026-10-24 16:00',
+          history: [
+            {
+              stage: 'Order Created',
+              timestamp: '2026-10-22 11:50',
+              location: 'Kwun Tong Industrial Centre Phase 1',
+              note: 'Order submitted via Admin Portal; awaiting fleet dispatch.'
+            }
+          ]
+        },
+        {
+          id: 'LMS-2026-006',
+          senderName: 'Cyberport FinTech Hardware Lab',
+          originDistrict: 'Central Business District',
+          receiverName: 'Ms. Chloe Tang',
+          receiverPhone: '+852 9555 3321',
+          destAddress: 'Tower 2, Grand Central, Kwun Tong, Kowloon',
+          weightKg: 5.8,
+          priority: 'Standard',
+          packageDesc: 'POS Terminal Prototypes',
+          status: 'Order Created',
+          driverId: '',
+          createdAt: '2026-10-22 12:15',
+          estimatedDelivery: '2026-10-24 18:00',
+          history: [
+            {
+              stage: 'Order Created',
+              timestamp: '2026-10-22 12:15',
+              location: 'Central Exchange Square Drop-off',
+              note: 'Order logged; pending driver assignment.'
+            }
+          ]
+        }
+      ];
+    }
+
+    /*************************************************************************
+     * TIER 2: BUSINESS LOGIC & STATE MANAGEMENT LAYER
+     *************************************************************************/
+    let ordersState = [];
+    let orderCounter = 7;
+    let currentRole = 'admin';          // 'admin' | 'driver' | 'customer'
+    let currentAdminTab = 'dashboard';  // 'dashboard' | 'orders' | 'dispatch'
+    let currentTrackedId = 'LMS-2026-001';
+
+    // Load or initialize LocalStorage
+    function initDataStore() {
+      try {
+        const rawOrders = localStorage.getItem(STORAGE_KEY_ORDERS);
+        const rawCounter = localStorage.getItem(STORAGE_KEY_COUNTER);
+        if (rawOrders) {
+          ordersState = JSON.parse(rawOrders);
+        } else {
+          ordersState = getInitialDemoOrders();
+          localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(ordersState));
+        }
+
+        if (rawCounter) {
+          orderCounter = parseInt(rawCounter, 10) || 7;
+        } else {
+          orderCounter = 7;
+          localStorage.setItem(STORAGE_KEY_COUNTER, String(orderCounter));
+        }
+      } catch (err) {
+        console.error('LocalStorage access error, using in-memory state:', err);
+        ordersState = getInitialDemoOrders();
+      }
+    }
+
+    function saveDataStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(ordersState));
+        localStorage.setItem(STORAGE_KEY_COUNTER, String(orderCounter));
+      } catch (err) {
+        console.error('Failed to persist to LocalStorage:', err);
+      }
+    }
+
+    // Format current timestamp in HK format YYYY-MM-DD HH:mm
+    function getCurrentTimestamp() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+    }
+
+    // Helper: Get driver object by ID
+    function getDriverById(driverId) {
+      return HK_DRIVERS.find(d => d.id === driverId) || null;
+    }
+
+    // Helper: Next tracking ID generator
+    function peekNextTrackingId() {
+      return `LMS-2026-${String(orderCounter).padStart(3, '0')}`;
+    }
+
+    // Helper: Status badge styling
+    function getStatusBadgeHTML(status) {
+      const styles = {
+        'Order Created': 'bg-amber-100 text-amber-800 border-amber-200 icon-fa-file-circle-plus',
+        'Picked Up': 'bg-blue-100 text-blue-800 border-blue-200 icon-fa-truck-ramp-box',
+        'Sorting Hub (Kwai Chung)': 'bg-indigo-100 text-indigo-800 border-indigo-200 icon-fa-warehouse',
+        'Out for Delivery': 'bg-purple-100 text-purple-800 border-purple-200 icon-fa-truck-fast',
+        'Delivered': 'bg-emerald-100 text-emerald-800 border-emerald-200 icon-fa-circle-check'
+      };
+      const icons = {
+        'Order Created': 'fa-file-invoice',
+        'Picked Up': 'fa-box-archive',
+        'Sorting Hub (Kwai Chung)': 'fa-warehouse',
+        'Out for Delivery': 'fa-truck-fast',
+        'Delivered': 'fa-circle-check'
+      };
+      const cls = styles[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+      const icn = icons[status] || 'fa-circle-info';
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${cls}">
+        <i class="fa-solid ${icn} text-[11px]"></i>
+        <span>${status}</span>
+      </span>`;
+    }
+
+    // Helper: Default Hong Kong location & audit note when transitioning states
+    function getTransitionMetadata(order, nextStage) {
+      const drv = getDriverById(order.driverId);
+      const drvText = drv ? `${drv.name} (${drv.truckId})` : 'Duty Courier';
+
+      switch (nextStage) {
+        case 'Picked Up':
+          return {
+            location: order.originDistrict,
+            note: `Parcel collected from sender by ${drvText} and scanned into handheld terminal.`
+          };
+        case 'Sorting Hub (Kwai Chung)':
+          return {
+            location: 'Kwai Chung Logistics Hub (Automated Sorting Terminal 4)',
+            note: 'Arrived at Kwai Chung primary sorting facility; weight verified and routed to destination cage.'
+          };
+        case 'Out for Delivery':
+          return {
+            location: `En Route to ${order.destAddress}`,
+            note: `Dispatched for final-mile delivery with ${drvText}. Customer SMS notification sent.`
+          };
+        case 'Delivered':
+          return {
+            location: order.destAddress,
+            note: `Successfully delivered and signed by ${order.receiverName}. Electronic Proof of Delivery (ePOD) archived.`
+          };
+        default:
+          return {
+            location: order.originDistrict,
+            note: `Status updated to ${nextStage}.`
+          };
+      }
+    }
+
+    // Core State Machine Transition Function
+    function advanceShipmentStage(orderId) {
+      const order = ordersState.find(o => o.id === orderId);
+      if (!order) return;
+
+      const currentIndex = LIFECYCLE_STAGES.indexOf(order.status);
+      if (currentIndex === -1 || currentIndex >= LIFECYCLE_STAGES.length - 1) {
+        showToast('Shipment has already reached the final "Delivered" state.', 'info');
+        return;
+      }
+
+      // Enforce business rule: Must assign a driver before advancing past "Order Created"
+      if (currentIndex === 0 && !order.driverId) {
+        showToast('Please assign a Driver / Truck before advancing from "Order Created" to "Picked Up".', 'warning');
+        return;
+      }
+
+      const nextStage = LIFECYCLE_STAGES[currentIndex + 1];
+      const meta = getTransitionMetadata(order, nextStage);
+
+      order.status = nextStage;
+      order.history.push({
+        stage: nextStage,
+        timestamp: getCurrentTimestamp(),
+        location: meta.location,
+        note: meta.note
+      });
+
+      saveDataStore();
+      refreshAllViews();
+      showToast(`${order.id} transitioned to "${nextStage}"`, 'success');
+    }
+
+    // Assign or Reassign Driver to an Order
+    function assignDriverToOrder(orderId, driverId) {
+      const order = ordersState.find(o => o.id === orderId);
+      if (!order) return;
+
+      order.driverId = driverId;
+      const drv = getDriverById(driverId);
+
+      if (drv) {
+        order.history.push({
+          stage: order.status,
+          timestamp: getCurrentTimestamp(),
+          location: 'Kwai Chung Central Dispatch Desk',
+          note: `Assigned to courier ${drv.name} (Vehicle: ${drv.truckId}).`
+        });
+        showToast(`Assigned ${drv.name} to ${order.id}`, 'success');
+      } else {
+        showToast(`Unassigned driver from ${order.id}`, 'info');
+      }
+
+      saveDataStore();
+      refreshAllViews();
+    }
+
+    /*************************************************************************
+     * TIER 1: PRESENTATION LAYER & UI CONTROLLERS
+     *************************************************************************/
+
+    // Switch Top-Level Actor Role ('admin' | 'driver' | 'customer')
+    function switchRole(role) {
+      currentRole = role;
+
+      // Toggle sections
+      document.getElementById('view-admin').classList.toggle('hidden', role !== 'admin');
+      document.getElementById('view-driver').classList.toggle('hidden', role !== 'driver');
+      document.getElementById('view-customer').classList.toggle('hidden', role !== 'customer');
+
+      // Update Top Navbar Role Buttons
+      const roles = ['admin', 'driver', 'customer'];
+      roles.forEach(r => {
+        const btn = document.getElementById(`role-btn-${r}`);
+        if (r === role) {
+          btn.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-150 bg-blue-600 text-white shadow-sm';
+        } else {
+          btn.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-150 text-slate-300 hover:text-white hover:bg-slate-700/60';
+        }
+      });
+
+      // Update Actor Context Banner for Presentation Clarity
+      const banner = document.getElementById('actor-context-banner');
+      if (role === 'admin') {
+        banner.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span><strong>Active Actor: Admin / Logistics Manager</strong> — Full access to KPI Analytics, Order CRUD Management, and Fleet Dispatching.</span>`;
+      } else if (role === 'driver') {
+        banner.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+          <span><strong>Active Actor: Driver / Courier</strong> — Handheld manifest view for executing real-time parcel state transitions on the road.</span>`;
+      } else {
+        banner.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span><strong>Active Actor: Customer</strong> — Public self-service tracking portal displaying step-by-step parcel telemetry & history.</span>`;
+      }
+
+      refreshAllViews();
+    }
+
+    // Switch Admin Sub-Tabs ('dashboard' | 'orders' | 'dispatch')
+    function switchAdminTab(tab) {
+      currentAdminTab = tab;
+      const tabs = ['dashboard', 'orders', 'dispatch'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`admin-panel-${t}`);
+        const btn = document.getElementById(`admin-tab-${t}`);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-900 text-white shadow-sm';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100';
+        }
+      });
+      refreshAllViews();
+    }
+
+    // Master Re-render Function
+    function refreshAllViews() {
+      renderAdminDashboard();
+      renderOrdersTable();
+      renderDispatchView();
+      renderDriverView();
+      renderCustomerPortal();
+    }
+
+    /*************************************************************************
+     * RENDER MODULE 1: ADMIN DASHBOARD (KPIs, PROGRESS BARS, RECENT TABLE)
+     *************************************************************************/
+    function renderAdminDashboard() {
+      const total = ordersState.length;
+      const pending = ordersState.filter(o => o.status === 'Order Created').length;
+      const delivered = ordersState.filter(o => o.status === 'Delivered').length;
+      const inTransit = total - pending - delivered;
+
+      // Update Badges & KPI Cards
+      document.getElementById('badge-total-orders').textContent = total;
+      document.getElementById('badge-pending-dispatch').textContent = pending;
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-pending').textContent = pending;
+      document.getElementById('kpi-transit').textContent = inTransit;
+      document.getElementById('kpi-delivered').textContent = delivered;
+
+      // Total Weight & Priority Split
+      const totalWeight = ordersState.reduce((acc, o) => acc + Number(o.weightKg || 0), 0);
+      document.getElementById('analytics-total-weight').textContent = `Total Payload: ${totalWeight.toFixed(1)} kg`;
+
+      const expressCount = ordersState.filter(o => o.priority === 'Express').length;
+      const standardCount = total - expressCount;
+      document.getElementById('metric-express-count').textContent = `${expressCount} Orders`;
+      document.getElementById('metric-standard-count').textContent = `${standardCount} Orders`;
+
+      // Render 5-Stage Distribution Bars
+      const stageColors = {
+        'Order Created': 'bg-amber-500',
+        'Picked Up': 'bg-blue-500',
+        'Sorting Hub (Kwai Chung)': 'bg-indigo-500',
+        'Out for Delivery': 'bg-purple-500',
+        'Delivered': 'bg-emerald-500'
+      };
+
+      const barsHTML = LIFECYCLE_STAGES.map(stage => {
+        const count = ordersState.filter(o => o.status === stage).length;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        const barColor = stageColors[stage] || 'bg-slate-500';
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700">${stage}</span>
+              <span class="font-mono text-slate-500">${count} parcels (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('status-distribution-bars').innerHTML = barsHTML;
+
+      // Render Fleet Utilization Bars
+      let totalFleetLoad = 0;
+      let totalFleetCap = 0;
+
+      const fleetHTML = HK_DRIVERS.map(drv => {
+        // Active (non-delivered) orders assigned to this driver
+        const activeOrders = ordersState.filter(o => o.driverId === drv.id && o.status !== 'Delivered');
+        const currentLoadKg = activeOrders.reduce((sum, o) => sum + Number(o.weightKg || 0), 0);
+        totalFleetLoad += currentLoadKg;
+        totalFleetCap += drv.maxCapacityKg;
+
+        const utilPct = Math.min(100, Math.round((currentLoadKg / drv.maxCapacityKg) * 100));
+        const barCls = utilPct > 85 ? 'bg-rose-500' : utilPct > 50 ? 'bg-indigo-600' : 'bg-emerald-500';
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div>
+                <span class="font-bold text-slate-800">${drv.name}</span>
+                <span class="ml-1.5 font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">${drv.truckId}</span>
+              </div>
+              <span class="font-mono text-slate-600">${activeOrders.length} active • ${currentLoadKg.toFixed(1)}/${drv.maxCapacityKg} kg</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="${barCls} h-full rounded-full transition-all duration-500" style="width: ${utilPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('dashboard-fleet-list').innerHTML = fleetHTML;
+
+      const overallPct = totalFleetCap > 0 ? Math.round((totalFleetLoad / totalFleetCap) * 100) : 0;
+      document.getElementById('fleet-overall-util').textContent = `Active Load Utilization: ${overallPct}%`;
+
+      // Render Recent Shipments Table (top 5)
+      const recentOrders = [...ordersState].slice(0, 5);
+      const recentTbody = document.getElementById('dashboard-recent-tbody');
+      recentTbody.innerHTML = recentOrders.map(o => {
+        const drv = getDriverById(o.driverId);
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 font-mono font-bold text-blue-600">
+              <button onclick="inspectOrderInCustomerPortal('${o.id}')" class="hover:underline flex items-center gap-1" title="View in Customer Tracking Portal">
+                <span>${o.id}</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-400"></i>
+              </button>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600">
+              <span class="font-medium text-slate-800">${o.originDistrict}</span>
+              <i class="fa-solid fa-arrow-right mx-1.5 text-slate-400"></i>
+              <span>${o.destAddress}</span>
+            </td>
+            <td class="py-3 px-4 text-xs font-medium text-slate-800">${o.receiverName}</td>
+            <td class="py-3 px-4">${getStatusBadgeHTML(o.status)}</td>
+            <td class="py-3 px-4 text-xs">
+              ${drv
+                ? `<span class="font-medium text-slate-800">${drv.name}</span> <span class="text-slate-400 font-mono">(${drv.truckId})</span>`
+                : `<span class="text-amber-600 font-semibold"><i class="fa-solid fa-circle-exclamation mr-1"></i>Unassigned</span>`
+              }
+            </td>
+            <td class="py-3 px-4 text-right">
+              <button
+                onclick="openOrderModal('${o.id}')"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+              >
+                <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * RENDER MODULE 2: ORDER MANAGEMENT (CRUD TABLE, SEARCH & FILTER)
+     *************************************************************************/
+    function renderOrdersTable() {
+      const searchVal = (document.getElementById('order-search-input')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('order-status-filter')?.value || 'ALL';
+      const priorityFilter = document.getElementById('order-priority-filter')?.value || 'ALL';
+
+      const filtered = ordersState.filter(o => {
+        const matchesSearch =
+          !searchVal ||
+          o.id.toLowerCase().includes(searchVal) ||
+          o.senderName.toLowerCase().includes(searchVal) ||
+          o.receiverName.toLowerCase().includes(searchVal) ||
+          o.originDistrict.toLowerCase().includes(searchVal) ||
+          o.destAddress.toLowerCase().includes(searchVal) ||
+          (o.packageDesc && o.packageDesc.toLowerCase().includes(searchVal));
+
+        const matchesStatus = statusFilter === 'ALL' || o.status === statusFilter;
+        const matchesPriority = priorityFilter === 'ALL' || o.priority === priorityFilter;
+
+        return matchesSearch && matchesStatus && matchesPriority;
+      });
+
+      document.getElementById('order-table-count-label').textContent =
+        `Showing ${filtered.length} of ${ordersState.length} total shipments`;
+
+      const tbody = document.getElementById('orders-crud-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-12 text-center text-slate-400">
+              <i class="fa-solid fa-box-open text-3xl mb-2 block"></i>
+              <p class="text-sm font-semibold text-slate-600">No shipments match your current filter criteria</p>
+              <p class="text-xs mt-1">Try resetting the filters or create a new shipment order.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const drv = getDriverById(o.driverId);
+        const priorityBadge = o.priority === 'Express'
+          ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200"><i class="fa-solid fa-bolt mr-1"></i>Express</span>`
+          : `<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">Standard</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition align-top">
+            <td class="py-3.5 px-4">
+              <button
+                onclick="inspectOrderInCustomerPortal('${o.id}')"
+                class="font-mono font-bold text-blue-600 hover:underline flex items-center gap-1"
+                title="Click to inspect live tracking timeline"
+              >
+                <span>${o.id}</span>
+                <i class="fa-solid fa-magnifying-glass-location text-xs"></i>
+              </button>
+              <div class="text-[11px] text-slate-400 mt-0.5">${o.createdAt}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-800 text-xs">${o.senderName}</div>
+              <div class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-warehouse text-slate-400 mr-1"></i>${o.originDistrict}</div>
+            </td>
+            <td class="py-3.5 px-4 max-w-xs">
+              <div class="font-semibold text-slate-800 text-xs">${o.receiverName} <span class="font-normal text-slate-400">(${o.receiverPhone})</span></div>
+              <div class="text-xs text-slate-500 mt-0.5 line-clamp-2"><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i>${o.destAddress}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-1.5">
+                ${priorityBadge}
+                <span class="font-mono text-xs font-semibold text-slate-700">${Number(o.weightKg).toFixed(1)} kg</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1 truncate max-w-[180px]" title="${o.packageDesc || ''}">${o.packageDesc || 'General Parcel'}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              ${getStatusBadgeHTML(o.status)}
+            </td>
+            <td class="py-3.5 px-4 text-xs">
+              ${drv
+                ? `<div class="font-semibold text-slate-800">${drv.name}</div>
+                   <div class="font-mono text-[11px] text-slate-500">${drv.truckId}</div>`
+                : `<button onclick="switchAdminTab('dispatch')" class="text-amber-600 hover:underline font-semibold flex items-center gap-1">
+                     <i class="fa-solid fa-user-plus"></i> Assign Driver
+                   </button>`
+              }
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button
+                  onclick="inspectOrderInCustomerPortal('${o.id}')"
+                  class="p-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs transition"
+                  title="Track Timeline"
+                >
+                  <i class="fa-solid fa-timeline"></i>
+                </button>
+                <button
+                  onclick="openOrderModal('${o.id}')"
+                  class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs transition"
+                  title="Edit Order"
+                >
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button
+                  onclick="confirmDeleteOrder('${o.id}')"
+                  class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs transition"
+                  title="Delete Order"
+                >
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetOrderFilters() {
+      document.getElementById('order-search-input').value = '';
+      document.getElementById('order-status-filter').value = 'ALL';
+      document.getElementById('order-priority-filter').value = 'ALL';
+      renderOrdersTable();
+    }
+
+    /*************************************************************************
+     * RENDER MODULE 3: FLEET & DISPATCH MANAGEMENT (ADMIN)
+     *************************************************************************/
+    function renderDispatchView() {
+      // 1. Left Column: Orders in "Order Created" or without driver
+      const pendingOrders = ordersState.filter(o => o.status === 'Order Created' || !o.driverId);
+      document.getElementById('dispatch-unassigned-count').textContent = pendingOrders.length;
+
+      const unassignedContainer = document.getElementById('dispatch-unassigned-list');
+      if (pendingOrders.length === 0) {
+        unassignedContainer.innerHTML = `
+          <div class="p-8 text-center text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2"></i>
+            <p class="text-sm font-semibold text-slate-700">All New Orders Dispatched!</p>
+            <p class="text-xs mt-1">Create a new shipment order to test driver assignment.</p>
+          </div>
+        `;
+      } else {
+        unassignedContainer.innerHTML = pendingOrders.map(o => {
+          const driverOptions = HK_DRIVERS.map(d =>
+            `<option value="${d.id}" ${o.driverId === d.id ? 'selected' : ''}>${d.name} (${d.truckId})</option>`
+          ).join('');
+
+          return `
+            <div class="p-4 rounded-xl bg-amber-50/40 border border-amber-200/80 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="font-mono font-bold text-sm text-slate-900">${o.id}</span>
+                  <span class="ml-2 text-xs font-semibold text-slate-600">${o.weightKg} kg • ${o.priority}</span>
+                  <p class="text-xs text-slate-600 mt-1">
+                    <strong>From:</strong> ${o.originDistrict}<br/>
+                    <strong>To:</strong> ${o.receiverName} (${o.destAddress})
+                  </p>
+                </div>
+                ${getStatusBadgeHTML(o.status)}
+              </div>
+
+              <div class="pt-2 border-t border-amber-200/60 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <select
+                  onchange="assignDriverToOrder('${o.id}', this.value)"
+                  class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">-- Select Driver / Vehicle --</option>
+                  ${driverOptions}
+                </select>
+                ${o.driverId && o.status === 'Order Created' ? `
+                  <button
+                    onclick="advanceShipmentStage('${o.id}')"
+                    class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition whitespace-nowrap"
+                  >
+                    <i class="fa-solid fa-truck-pickup mr-1"></i>Mark Picked Up
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Right Column: All Shipments Interactive Lifecycle Controller
+      const activeContainer = document.getElementById('dispatch-active-list');
+      activeContainer.innerHTML = ordersState.map(o => {
+        const stageIdx = LIFECYCLE_STAGES.indexOf(o.status);
+        const nextStage = stageIdx < LIFECYCLE_STAGES.length - 1 ? LIFECYCLE_STAGES[stageIdx + 1] : null;
+        const drv = getDriverById(o.driverId);
+
+        // Mini step bar
+        const stepDots = LIFECYCLE_STAGES.map((st, idx) => {
+          const active = idx <= stageIdx;
+          return `<div class="flex-1 h-1.5 rounded-full ${active ? 'bg-blue-600' : 'bg-slate-200'}" title="${st}"></div>`;
+        }).join('');
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-sm text-blue-700">${o.id}</span>
+                <span class="text-xs text-slate-500">→ ${o.receiverName}</span>
+              </div>
+              ${getStatusBadgeHTML(o.status)}
+            </div>
+
+            <!-- 5-Step Progress Indicator -->
+            <div class="flex items-center gap-1.5">${stepDots}</div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 text-xs">
+              <div class="text-slate-600">
+                <i class="fa-solid fa-id-badge text-slate-400 mr-1"></i>
+                Driver: <strong>${drv ? `${drv.name} (${drv.truckId})` : 'Unassigned'}</strong>
+              </div>
+
+              <div>
+                ${nextStage ? `
+                  <button
+                    onclick="advanceShipmentStage('${o.id}')"
+                    class="w-full sm:w-auto px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-xs transition flex items-center justify-center gap-1.5"
+                  >
+                    <span>Advance to: ${nextStage}</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                ` : `
+                  <span class="inline-flex items-center gap-1 text-emerald-700 font-bold">
+                    <i class="fa-solid fa-check-double"></i> Lifecycle Complete
+                  </span>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * RENDER MODULE 4: DRIVER / COURIER CONSOLE
+     *************************************************************************/
+    function populateDriverSelectors() {
+      const driverSelect = document.getElementById('driver-actor-select');
+      const currentVal = driverSelect.value || HK_DRIVERS[0].id;
+      driverSelect.innerHTML = HK_DRIVERS.map(d =>
+        `<option value="${d.id}">${d.name} — ${d.truckId} (${d.routeZone})</option>`
+      ).join('');
+      driverSelect.value = currentVal;
+
+      const formDriverSelect = document.getElementById('form-assigned-driver');
+      formDriverSelect.innerHTML = `<option value="">-- Leave Unassigned (Pending Dispatch) --</option>` +
+        HK_DRIVERS.map(d => `<option value="${d.id}">${d.name} (${d.truckId})</option>`).join('');
+    }
+
+    function renderDriverView() {
+      const driverSelect = document.getElementById('driver-actor-select');
+      if (!driverSelect.value) populateDriverSelectors();
+      const selectedDriverId = driverSelect.value || HK_DRIVERS[0].id;
+      const driver = getDriverById(selectedDriverId);
+
+      const assignedOrders = ordersState.filter(o => o.driverId === selectedDriverId);
+      const activeAssigned = assignedOrders.filter(o => o.status !== 'Delivered');
+      const completedAssigned = assignedOrders.filter(o => o.status === 'Delivered');
+      const currentWeight = activeAssigned.reduce((s, o) => s + Number(o.weightKg || 0), 0);
+
+      document.getElementById('driver-vehicle-badge').textContent =
+        `Vehicle: ${driver.truckId} | Zone: ${driver.routeZone} | Contact: ${driver.phone}`;
+
+      // Summary cards
+      document.getElementById('driver-summary-cards').innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-indigo-600">Active Tasks</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-0.5">${activeAssigned.length} Parcels</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-emerald-600">Completed By You</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-0.5">${completedAssigned.length} Delivered</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-slate-500">Current Vehicle Load</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-0.5">${currentWeight.toFixed(1)} / ${driver.maxCapacityKg} kg</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+            <i class="fa-solid fa-weight-hanging"></i>
+          </div>
+        </div>
+      `;
+
+      const manifestContainer = document.getElementById('driver-manifest-container');
+      if (assignedOrders.length === 0) {
+        manifestContainer.innerHTML = `
+          <div class="col-span-2 p-10 text-center text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+            <i class="fa-solid fa-mug-hot text-3xl mb-2"></i>
+            <p class="text-sm font-semibold text-slate-700">No shipments currently assigned to ${driver.name}</p>
+            <p class="text-xs mt-1">Switch to Admin Role → Fleet & Dispatch to assign orders to this vehicle.</p>
+          </div>
+        `;
+        return;
+      }
+
+      manifestContainer.innerHTML = assignedOrders.map(o => {
+        const stageIdx = LIFECYCLE_STAGES.indexOf(o.status);
+        const nextStage = stageIdx < LIFECYCLE_STAGES.length - 1 ? LIFECYCLE_STAGES[stageIdx + 1] : null;
+
+        return `
+          <div class="p-5 rounded-2xl border ${o.status === 'Delivered' ? 'bg-slate-50/70 border-slate-200' : 'bg-white border-indigo-200 shadow-xs'} flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-bold text-base text-slate-900">${o.id}</span>
+                ${getStatusBadgeHTML(o.status)}
+              </div>
+
+              <div class="text-xs space-y-1 text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <div><strong class="text-slate-800">Pickup:</strong> ${o.originDistrict} (${o.senderName})</div>
+                <div><strong class="text-slate-800">Drop-off:</strong> ${o.destAddress}</div>
+                <div><strong class="text-slate-800">Recipient:</strong> ${o.receiverName} • <span class="font-mono text-blue-600">${o.receiverPhone}</span></div>
+                <div><strong class="text-slate-800">Parcel:</strong> ${o.packageDesc || 'Standard Parcel'} (${o.weightKg} kg • ${o.priority})</div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button
+                onclick="inspectOrderInCustomerPortal('${o.id}')"
+                class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition"
+              >
+                <i class="fa-solid fa-clock-rotate-left mr-1"></i>View Log
+              </button>
+
+              ${nextStage ? `
+                <button
+                  onclick="advanceShipmentStage('${o.id}')"
+                  class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2"
+                >
+                  <i class="fa-solid fa-circle-arrow-right"></i>
+                  <span>Update Status → ${nextStage}</span>
+                </button>
+              ` : `
+                <div class="flex-1 py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-xs text-center border border-emerald-200">
+                  <i class="fa-solid fa-circle-check mr-1"></i>POD Verified & Closed
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * RENDER MODULE 5: CUSTOMER TRACKING PORTAL
+     *************************************************************************/
+    function renderCustomerPortal() {
+      // 1. Render Quick-Select Demo Pills
+      const pillsContainer = document.getElementById('customer-quick-pills');
+      pillsContainer.innerHTML = ordersState.map(o => {
+        const isSelected = o.id.toUpperCase() === (currentTrackedId || '').toUpperCase();
+        return `
+          <button
+            onclick="selectCustomerQuickTrack('${o.id}')"
+            class="px-3 py-1.5 rounded-full text-xs font-mono font-semibold transition flex items-center gap-1.5 border ${
+              isSelected
+                ? 'bg-white text-slate-900 border-white shadow-sm'
+                : 'bg-slate-800/70 text-slate-200 border-slate-700 hover:bg-slate-800'
+            }"
+          >
+            <span>${o.id}</span>
+            <span class="text-[10px] font-sans px-1.5 py-0.2 rounded-full bg-blue-500/20 text-blue-300">${o.status}</span>
+          </button>
+        `;
+      }).join('') + `
+        <button
+          onclick="selectCustomerQuickTrack('LMS-9999-404')"
+          class="px-3 py-1.5 rounded-full text-xs font-mono font-semibold bg-rose-950/60 text-rose-200 border border-rose-700/50 hover:bg-rose-900/60 transition"
+          title="Test Case TC-03: Negative Test for Invalid Tracking ID"
+        >
+          LMS-9999-404 (Test Invalid ID)
+        </button>
+      `;
+
+      // Sync input field
+      const inputEl = document.getElementById('customer-track-input');
+      if (inputEl && !inputEl.value) {
+        inputEl.value = currentTrackedId;
+      }
+
+      renderCustomerTrackingResult(currentTrackedId);
+    }
+
+    function selectCustomerQuickTrack(trackingId) {
+      currentTrackedId = trackingId;
+      document.getElementById('customer-track-input').value = trackingId;
+      renderCustomerPortal();
+    }
+
+    function handleCustomerTrackSearch() {
+      const val = (document.getElementById('customer-track-input').value || '').trim();
+      if (!val) {
+        showToast('Please enter a valid Tracking ID to search.', 'warning');
+        return;
+      }
+      currentTrackedId = val;
+      renderCustomerPortal();
+    }
+
+    // Jump straight from Admin or Driver table to Customer Tracking Timeline
+    function inspectOrderInCustomerPortal(trackingId) {
+      currentTrackedId = trackingId;
+      const inputEl = document.getElementById('customer-track-input');
+      if (inputEl) inputEl.value = trackingId;
+      switchRole('customer');
+    }
+
+    function renderCustomerTrackingResult(trackingId) {
+      const container = document.getElementById('customer-tracking-result');
+      const order = ordersState.find(o => o.id.toUpperCase() === (trackingId || '').toUpperCase());
+
+      // Negative Test Case Handling (e.g. LMS-9999-404)
+      if (!order) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center shadow-sm border border-rose-200 max-w-xl mx-auto animate-fade-in">
+            <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl mx-auto mb-3">
+              <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Shipment Not Found (${trackingId})</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              We could not locate a shipment matching <code class="font-mono font-bold text-rose-600">${trackingId}</code> in the HK-Link repository. Please verify the 12-character code or click one of the demo tracking pills above.
+            </p>
+            <div class="mt-4 inline-block px-3 py-1 rounded-lg bg-slate-100 text-[11px] font-mono text-slate-500">
+              SE Verification Note: Demonstrates Negative Test Case (TC-03) error handling
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const stageIdx = LIFECYCLE_STAGES.indexOf(order.status);
+      const drv = getDriverById(order.driverId);
+
+      // Horizontal 5-stage stepper
+      const stepperHTML = LIFECYCLE_STAGES.map((stage, idx) => {
+        const isCompleted = idx <= stageIdx;
+        const isCurrent = idx === stageIdx;
+        const circleCls = isCompleted
+          ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+          : 'bg-white text-slate-400 border-slate-300';
+
+        return `
+          <div class="flex-1 flex flex-col items-center text-center relative">
+            <div class="w-9 h-9 rounded-full border-2 flex items-center justify-center font-bold text-xs z-10 transition-all ${circleCls} ${isCurrent ? 'ring-4 ring-blue-100 scale-110' : ''}">
+              ${isCompleted ? '<i class="fa-solid fa-check"></i>' : idx + 1}
+            </div>
+            <p class="text-[11px] font-bold mt-2 ${isCompleted ? 'text-slate-900' : 'text-slate-400'}">${stage}</p>
+          </div>
+        `;
+      }).join('');
+
+      // Reverse chronological history
+      const reversedHistory = [...(order.history || [])].reverse();
+      const timelineHTML = reversedHistory.map((ev, idx) => {
+        const isLatest = idx === 0;
+        return `
+          <div class="relative pl-7 pb-6 last:pb-0">
+            <!-- Vertical Line -->
+            <div class="absolute left-[9px] top-2 bottom-0 w-0.5 ${idx === reversedHistory.length - 1 ? 'bg-transparent' : 'bg-slate-200'}"></div>
+            <!-- Dot -->
+            <div class="absolute left-0 top-1.5 w-5 h-5 rounded-full border-2 ${isLatest ? 'bg-blue-600 border-blue-200 ring-4 ring-blue-50' : 'bg-white border-slate-300'} flex items-center justify-center"></div>
+            
+            <div class="p-3.5 rounded-2xl ${isLatest ? 'bg-blue-50/60 border border-blue-200/80' : 'bg-slate-50 border border-slate-200/60'}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold ${isLatest ? 'text-blue-900' : 'text-slate-800'}">${ev.stage}</span>
+                <span class="font-mono text-[11px] text-slate-500"><i class="fa-regular fa-clock mr-1"></i>${ev.timestamp}</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-700 mt-1">
+                <i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${ev.location}
+              </p>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${ev.note}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 overflow-hidden animate-fade-in">
+          
+          <!-- Top Summary Bar -->
+          <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="font-mono text-xl font-extrabold text-slate-900">${order.id}</span>
+                ${getStatusBadgeHTML(order.status)}
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${order.priority === 'Express' ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-700'}">
+                  ${order.priority} Service
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">
+                <strong>Contents:</strong> ${order.packageDesc || 'Standard Parcel'} (${Number(order.weightKg).toFixed(1)} kg)
+              </p>
+            </div>
+
+            <div class="text-left md:text-right">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Estimated Delivery</p>
+              <p class="text-sm font-bold text-slate-900 font-mono">${order.estimatedDelivery || 'Scheduled'}</p>
+            </div>
+          </div>
+
+          <!-- 5-Stage Visual Stepper -->
+          <div class="p-6 border-b border-slate-100 bg-white">
+            <div class="flex items-start justify-between gap-2">${stepperHTML}</div>
+          </div>
+
+          <!-- Two Columns: Metadata & Detailed Audit Timeline -->
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left 5 Cols: Route & Courier Info -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3 text-xs">
+                <h4 class="font-bold uppercase tracking-wider text-slate-500 text-[11px]">Route & Parties</h4>
+                <div>
+                  <span class="text-slate-400 block">Sender & Origin Facility:</span>
+                  <span class="font-bold text-slate-800 text-sm">${order.senderName}</span>
+                  <span class="block text-slate-600">${order.originDistrict}</span>
+                </div>
+                <div class="pt-2 border-t border-slate-200/70">
+                  <span class="text-slate-400 block">Recipient & Destination Address:</span>
+                  <span class="font-bold text-slate-800 text-sm">${order.receiverName}</span>
+                  <span class="block text-slate-600">${order.destAddress}</span>
+                  <span class="block font-mono text-slate-500 mt-0.5">${order.receiverPhone}</span>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-2 text-xs">
+                <h4 class="font-bold uppercase tracking-wider text-indigo-600 text-[11px]">Assigned Courier Telemetry</h4>
+                ${drv ? `
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-base">
+                      <i class="fa-solid fa-truck-Front"></i>
+                    </div>
+                    <div>
+                      <p class="font-bold text-slate-900 text-sm">${drv.name}</p>
+                      <p class="font-mono text-slate-600">${drv.truckId} • ${drv.phone}</p>
+                    </div>
+                  </div>
+                ` : `
+                  <p class="text-slate-600">Awaiting courier assignment at origin sorting facility.</p>
+                `}
+              </div>
+            </div>
+
+            <!-- Right 7 Cols: Timestamped History Log -->
+            <div class="lg:col-span-7">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">
+                <i class="fa-solid fa-list-ul mr-1 text-blue-600"></i>Detailed Hong Kong Checkpoint History
+              </h4>
+              <div>${timelineHTML}</div>
+            </div>
+
+          </div>
+
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * CRUD MODAL OPERATIONS & FORM VALIDATION (ADMIN)
+     *************************************************************************/
+    function openOrderModal(editOrderId = null) {
+      populateDriverSelectors();
+      const modal = document.getElementById('modal-order');
+      const errBox = document.getElementById('form-error-box');
+      errBox.classList.add('hidden');
+
+      if (editOrderId) {
+        const order = ordersState.find(o => o.id === editOrderId);
+        if (!order) return;
+
+        document.getElementById('form-order-mode').value = 'edit';
+        document.getElementById('modal-order-title').textContent = `Edit Shipment Order (${order.id})`;
+        document.getElementById('form-submit-label').textContent = 'Save Changes';
+
+        document.getElementById('form-tracking-id').value = order.id;
+        document.getElementById('form-weight').value = order.weightKg;
+        document.getElementById('form-priority').value = order.priority;
+        document.getElementById('form-sender-name').value = order.senderName;
+        document.getElementById('form-origin-district').value = order.originDistrict;
+        document.getElementById('form-receiver-name').value = order.receiverName;
+        document.getElementById('form-receiver-phone').value = order.receiverPhone;
+        document.getElementById('form-dest-address').value = order.destAddress;
+        document.getElementById('form-package-desc').value = order.packageDesc || '';
+        document.getElementById('form-assigned-driver').value = order.driverId || '';
+      } else {
+        document.getElementById('form-order-mode').value = 'create';
+        document.getElementById('modal-order-title').textContent = 'Create New Shipment Order';
+        document.getElementById('form-submit-label').textContent = 'Create Shipment';
+
+        document.getElementById('form-shipment').reset();
+        document.getElementById('form-tracking-id').value = peekNextTrackingId();
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('modal-order').classList.add('hidden');
+    }
+
+    function handleSaveOrder(event) {
+      event.preventDefault();
+
+      const mode = document.getElementById('form-order-mode').value;
+      const trackingId = document.getElementById('form-tracking-id').value.trim();
+      const weightKg = parseFloat(document.getElementById('form-weight').value);
+      const priority = document.getElementById('form-priority').value;
+      const senderName = document.getElementById('form-sender-name').value.trim();
+      const originDistrict = document.getElementById('form-origin-district').value;
+      const receiverName = document.getElementById('form-receiver-name').value.trim();
+      const receiverPhone = document.getElementById('form-receiver-phone').value.trim();
+      const destAddress = document.getElementById('form-dest-address').value.trim();
+      const packageDesc = document.getElementById('form-package-desc').value.trim() || 'Standard Commercial Parcel';
+      const driverId = document.getElementById('form-assigned-driver').value;
+
+      // Form Validation Rules (Requirement Engineering Verification)
+      const errors = [];
+      if (!senderName) errors.push('Sender Name / Company is required.');
+      if (!receiverName) errors.push('Receiver Full Name is required.');
+      if (!receiverPhone) errors.push('Receiver Contact Phone is required.');
+      if (!destAddress) errors.push('Full Destination Address in Hong Kong is required.');
+      if (isNaN(weightKg) || weightKg <= 0 || weightKg > 500) {
+        errors.push('Parcel Weight must be a valid positive number between 0.1 kg and 500 kg.');
+      }
+
+      const errBox = document.getElementById('form-error-box');
+      const errText = document.getElementById('form-error-text');
+      if (errors.length > 0) {
+        errText.innerHTML = errors.map(e => `<div>• ${e}</div>`).join('');
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const nowStr = getCurrentTimestamp();
+
+      if (mode === 'create') {
+        const drv = getDriverById(driverId);
+        const newOrder = {
+          id: trackingId,
+          senderName,
+          originDistrict,
+          receiverName,
+          receiverPhone,
+          destAddress,
+          weightKg,
+          priority,
+          packageDesc,
+          status: 'Order Created',
+          driverId,
+          createdAt: nowStr,
+          estimatedDelivery: priority === 'Express' ? 'Same-Day HK (By 19:00)' : 'Next-Day HK (By 18:00)',
+          history: [
+            {
+              stage: 'Order Created',
+              timestamp: nowStr,
+              location: originDistrict,
+              note: `Shipment registered via Admin Portal.${drv ? ` Pre-assigned to ${drv.name} (${drv.truckId}).` : ' Awaiting fleet dispatch.'}`
+            }
+          ]
+        };
+
+        ordersState.unshift(newOrder);
+        orderCounter += 1;
+        saveDataStore();
+        closeOrderModal();
+        refreshAllViews();
+        showToast(`Created shipment ${trackingId} successfully!`, 'success');
+      } else {
+        const existing = ordersState.find(o => o.id === trackingId);
+        if (!existing) return;
+
+        existing.senderName = senderName;
+        existing.originDistrict = originDistrict;
+        existing.receiverName = receiverName;
+        existing.receiverPhone = receiverPhone;
+        existing.destAddress = destAddress;
+        existing.weightKg = weightKg;
+        existing.priority = priority;
+        existing.packageDesc = packageDesc;
+        existing.driverId = driverId;
+
+        saveDataStore();
+        closeOrderModal();
+        refreshAllViews();
+        showToast(`Updated shipment ${trackingId} details.`, 'success');
+      }
+    }
+
+    /*************************************************************************
+     * DELETE ORDER & RESET DEMO DATA (CUSTOM CONFIRMATION MODAL)
+     *************************************************************************/
+    let pendingConfirmCallback = null;
+
+    function openConfirmModal(title, message, actionLabel, callback) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      const btn = document.getElementById('confirm-modal-action-btn');
+      btn.textContent = actionLabel;
+      pendingConfirmCallback = callback;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirm-modal-action-btn').addEventListener('click', () => {
+      if (typeof pendingConfirmCallback === 'function') {
+        pendingConfirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    function confirmDeleteOrder(orderId) {
+      openConfirmModal(
+        `Delete Shipment ${orderId}?`,
+        `Are you sure you want to permanently remove shipment ${orderId} from the LMS database? This action cannot be undone.`,
+        'Delete Shipment',
+        () => {
+          ordersState = ordersState.filter(o => o.id !== orderId);
+          saveDataStore();
+          refreshAllViews();
+          showToast(`Deleted shipment ${orderId}.`, 'info');
+        }
+      );
+    }
+
+    function confirmResetDemoData() {
+      openConfirmModal(
+        'Reset Hong Kong Demo Data?',
+        'This will restore all 6 pre-populated Hong Kong shipments (Kwai Chung Hub, Tsing Yi, Ho Man Tin, Central, etc.) and reset any custom changes in LocalStorage.',
+        'Reset Demo Data',
+        () => {
+          ordersState = getInitialDemoOrders();
+          orderCounter = 7;
+          currentTrackedId = 'LMS-2026-001';
+          saveDataStore();
+          refreshAllViews();
+          showToast('Demo data restored to initial Hong Kong dataset!', 'success');
+        }
+      );
+    }
+
+    /*************************************************************************
+     * SE ARCHITECTURE HELPER MODAL & TOAST NOTIFICATIONS
+     *************************************************************************/
+    function openSEModal() {
+      document.getElementById('modal-se-info').classList.remove('hidden');
+    }
+
+    function closeSEModal() {
+      document.getElementById('modal-se-info').classList.add('hidden');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colorMap = {
+        success: 'bg-slate-900 text-white border-emerald-500/40',
+        warning: 'bg-amber-950 text-amber-100 border-amber-500/40',
+        info: 'bg-slate-800 text-slate-100 border-blue-400/40'
+      };
+      const iconMap = {
+        success: 'fa-circle-check text-emerald-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        info: 'fa-circle-info text-blue-400'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold animate-fade-in ${colorMap[type] || colorMap.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${iconMap[type] || iconMap.info} text-base"></i>
+        <span class="flex-1">${message}</span>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    // Initialize Application on Load
+    window.onload = function () {
+      initDataStore();
+      populateDriverSelectors();
+      refreshAllViews();
+    };
+  </script>
+</body>
+</html>
