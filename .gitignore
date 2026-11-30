@@ -8,3 +8,4 @@ pytest-of-*/
 
 .tmp/
 .pytest-tmp/
+.red-run/

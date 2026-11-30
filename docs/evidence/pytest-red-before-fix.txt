@@ -1,0 +1,81 @@
+..F...................F..FF...F                                          [100%]
+================================== FAILURES ===================================
+___________________ test_assign_rejects_overweight_shipment ___________________
+
+client = <FlaskClient <Flask 'app'>>
+login = <function login.<locals>._login at 0x000001B7A7A205E0>
+shipment_payload = <function shipment_payload.<locals>._payload at 0x000001B7A7A5CCC0>
+
+    def test_assign_rejects_overweight_shipment(client, login, shipment_payload):
+        login()
+        created = client.post("/api/shipments", json=shipment_payload(weightKg=90))
+        shipment_id = created.get_json()["shipment"]["id"]
+    
+        # DRV-402 carries at most 80 kg
+        response = client.patch(
+            f"/api/shipments/{shipment_id}/assign", json={"driverId": "DRV-402"}
+        )
+>       assert response.status_code == 400
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\test_assign.py:30: AssertionError
+__________________ test_create_rejects_below_lower_boundary ___________________
+
+client = <FlaskClient <Flask 'app'>>
+login = <function login.<locals>._login at 0x000001B7A7A73F60>
+shipment_payload = <function shipment_payload.<locals>._payload at 0x000001B7A7AC02C0>
+
+    def test_create_rejects_below_lower_boundary(client, login, shipment_payload):
+        login()
+        response = client.post("/api/shipments", json=shipment_payload(weightKg=0.05))
+>       assert response.status_code == 400
+E       assert 201 == 400
+E        +  where 201 = <WrapperTestResponse streamed [201 CREATED]>.status_code
+
+tests\test_shipments.py:42: AssertionError
+________________ test_delivered_shipment_is_locked_for_update _________________
+
+client = <FlaskClient <Flask 'app'>>
+login = <function login.<locals>._login at 0x000001B7A7A72840>
+shipment_payload = <function shipment_payload.<locals>._payload at 0x000001B7A7A73560>
+
+    def test_delivered_shipment_is_locked_for_update(client, login, shipment_payload):
+        login()
+        response = client.put("/api/shipments/LMS-2026-002", json=shipment_payload())
+>       assert response.status_code == 409
+E       assert 200 == 409
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\test_shipments.py:60: AssertionError
+________________ test_delivered_shipment_is_locked_for_delete _________________
+
+client = <FlaskClient <Flask 'app'>>
+login = <function login.<locals>._login at 0x000001B7A7A73880>
+
+    def test_delivered_shipment_is_locked_for_delete(client, login):
+        login()
+>       assert client.delete("/api/shipments/LMS-2026-002").status_code == 409
+E       AssertionError: assert 200 == 409
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+E        +    where <WrapperTestResponse streamed [200 OK]> = delete('/api/shipments/LMS-2026-002')
+E        +      where delete = <FlaskClient <Flask 'app'>>.delete
+
+tests\test_shipments.py:65: AssertionError
+__________________ test_public_payload_masks_contact_details __________________
+
+client = <FlaskClient <Flask 'app'>>
+
+    def test_public_payload_masks_contact_details(client):
+        body = client.get("/api/public/track/LMS-2026-002").get_json()
+>       assert "*" in body["shipment"]["receiverPhone"]
+E       AssertionError: assert '*' in '+852 9088 1122'
+
+tests\test_tracking.py:25: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_assign.py::test_assign_rejects_overweight_shipment - assert...
+FAILED tests/test_shipments.py::test_create_rejects_below_lower_boundary - as...
+FAILED tests/test_shipments.py::test_delivered_shipment_is_locked_for_update
+FAILED tests/test_shipments.py::test_delivered_shipment_is_locked_for_delete
+FAILED tests/test_tracking.py::test_public_payload_masks_contact_details - As...
+5 failed, 26 passed in 16.82s
