@@ -1,0 +1,12 @@
+PASS  admin login
+PASS  create shipment (LMS-2026-007)
+PASS  overloaded assignment rejected (FR-02)
+PASS  valid assignment (FR-02)
+PASS  driver advances own shipment (FR-05)
+PASS  driver blocked from other shipment (FR-10)
+PASS  delivered shipment is locked (FR-06)
+PASS  public track returns timeline (FR-07)
+PASS  public contact details masked (NFR-04)
+PASS  unknown tracking id returns 404 (FR-08)
+
+ALL CHECKS PASSED

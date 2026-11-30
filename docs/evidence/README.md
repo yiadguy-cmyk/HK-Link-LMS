@@ -6,6 +6,7 @@ All logs below were produced with the same suite (`tests/`, 31 assertions).
 |---|---|---|---|
 | `pytest-red-before-fix.txt` | commit `8dd95ad` (before the fixes) | **5 failed, 26 passed** | the defects were reproducible before being fixed |
 | `pytest-final.txt` + `junit-final.xml` | commit `113ad86` (after the fixes) | **31 passed** | the same assertions now pass |
+| `smoke-test.txt` | running server (after the refactor) | **10/10 checks passed** | the system-level workflow works end to end |
 
 ## How the red log was produced
 
