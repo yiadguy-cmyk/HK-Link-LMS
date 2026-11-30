@@ -1,11 +1,13 @@
 # Verification evidence
 
-All logs below were produced with the same suite (`tests/`, 31 assertions).
+All logs below come from the same suite in `tests/`. The red run was recorded with the
+31-case version; four cases covering FR-03 / FR-04 / FR-11 were added afterwards and
+pass against the fixed code as well.
 
 | File | Against | Result | What it shows |
 |---|---|---|---|
-| `pytest-red-before-fix.txt` | commit `8dd95ad` (before the fixes) | **5 failed, 26 passed** | the defects were reproducible before being fixed |
-| `pytest-final.txt` + `junit-final.xml` | commit `113ad86` (after the fixes) | **31 passed** | the same assertions now pass |
+| `pytest-red-before-fix.txt` | commit `8dd95ad` (before the fixes) | **5 failed, 26 passed** (31-case suite) | the defects were reproducible before being fixed |
+| `pytest-final.txt` + `junit-final.xml` | current `main` (after fixes and refactor) | **35 passed** | every assertion passes on the delivered code |
 | `smoke-test.txt` | running server (after the refactor) | **10/10 checks passed** | the system-level workflow works end to end |
 
 ## How the red log was produced
