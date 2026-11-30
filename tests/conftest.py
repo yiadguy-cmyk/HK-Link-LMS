@@ -19,6 +19,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import app as app_module
+import db as app_db
 
 
 @pytest.fixture
@@ -26,8 +27,8 @@ def client(monkeypatch):
     handle, db_path = tempfile.mkstemp(prefix="lms-test-", suffix=".db")
     os.close(handle)
 
-    monkeypatch.setattr(app_module, "DB_PATH", db_path)
-    app_module.init_db(force_reset=True)
+    monkeypatch.setattr(app_db, "DB_PATH", db_path)
+    app_db.init_db(force_reset=True)
     app_module.app.config.update(TESTING=True, SECRET_KEY="test-secret")
 
     with app_module.app.test_client() as test_client:
