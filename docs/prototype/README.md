@@ -17,3 +17,8 @@ change described in the project report can be inspected rather than taken on tru
   team moved to Git at the integration stage (first commit 27 Nov 2026).
 - v1 is reference material only: it is not run by the integrated build and is not part
   of the delivered application.
+- v1 describes itself in its footer as **"Process: Agile Scrum Iteration"** and
+  **"Architecture: 3-Tier MVC Pattern"**. Those were the team's earlier
+  characterisations and are superseded: no fixed-length sprints were run, and the
+  process is described in the report as incremental development with plan-driven
+  milestones. The sentence is left untouched because this file is an archive.
