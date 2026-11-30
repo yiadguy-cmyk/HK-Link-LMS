@@ -13,8 +13,9 @@ driver advancing the stage of their own parcels, and a customer tracking a parce
 signing in. Parcels follow a fixed five-stage lifecycle — *Order Created → Picked Up →
 Sorting Hub → Out for Delivery → Delivered* — and every transition is written to an audit
 log. This iteration covers shipment management, dispatch, public tracking and the audit
-trail; warehouse inventory, payment and live GPS tracking are out of scope and are named
-here to keep the system boundary visible.
+trail; warehouse inventory, payment and live GPS tracking are out of scope. The project
+followed an incremental process with plan-driven milestones: a working prototype was
+reviewed at a milestone gate, and the architecture was reworked in response.
 
 ## 2. Requirements engineering
 
@@ -24,7 +25,7 @@ specification has twelve functional requirements (FR-01–FR-12) and six non-fun
 ones (NFR-01–NFR-06). Each functional requirement is testable and mapped to a design
 element, a code location and at least one test (Table 1).
 
-Two examples show the level of precision we aimed for. FR-05 fixes the lifecycle as a
+Two examples show the precision aimed for. FR-05 fixes the lifecycle as a
 strictly sequential state machine and forbids advancing a delivered parcel. FR-06 states
 that reaching *Delivered* archives the proof of delivery and locks the record, giving the
 suite a verifiable post-condition: `PUT` or `DELETE` on a delivered shipment must return
@@ -49,8 +50,7 @@ the admin and driver interfaces. Two sequence diagrams (Fig. 4, Fig. 5) record s
 advance and public tracking with their alternative paths: 403 for another driver's
 parcel, 400 for an illegal transition, 404 for an unknown id. One deliberate decision was
 to keep a single-page client with a JSON API rather than server-rendered pages, so that
-both workspaces share one rendering pipeline; the cost is a large client file, recorded
-in Section 7.
+both workspaces share one rendering pipeline; the cost is a large client file (Section 7).
 
 ## 4. Implementation
 
@@ -73,8 +73,8 @@ Testing runs at three levels. Unit and API tests use pytest against a temporary 
 35 cases cover authentication and role separation (8), shipment CRUD with weight
 boundaries (10), lifecycle guards (6), assignment and capacity (3), public tracking (4)
 and dashboard/export behaviour (4). A system script checks ten end-to-end steps against
-the running server. Boundary values (0.1, 500, 500.01 kg) and negative cases were designed
-explicitly, and driver isolation is tested from two accounts.
+the running server. Equivalence partitioning and boundary value analysis (0.1, 500,
+500.01 kg) guided the negative cases, and driver isolation is tested from two accounts.
 
 The suite found five defects in our own code: delivered shipments could still be edited
 and deleted, the weight lower bound accepted 0.05 kg, assignment ignored vehicle
@@ -95,7 +95,8 @@ The changes fall into the four maintenance categories: corrective (the five defe
 adaptive (template path, debug flag, portable run guide), perfective (splitting the
 monolith under test coverage) and preventive (test suite, CI, ignore rules). Version
 control was adopted at integration; later changes went through feature branches and pull
-requests.
+requests. An earlier prototype described itself as "Agile Scrum Iteration"; that is
+superseded — no fixed-length sprints were run.
 
 ## 7. Reflection and limitations
 
@@ -107,7 +108,7 @@ integration.
 
 Main limitations: a single 2,209-line client file, no browser automation (the interface
 was checked manually while the API is covered by tests), no CSRF token or login rate
-limiting, and small text in admin tables. Each is future work, not a completed feature.
+limiting, and small text in admin tables. Each is future work.
 
 ---
 
