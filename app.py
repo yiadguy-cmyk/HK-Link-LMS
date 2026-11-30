@@ -11,7 +11,14 @@ from flask import Flask, jsonify, render_template, request, send_file, session
 from werkzeug.security import check_password_hash
 
 import db
-from db import build_shipment_dict, generate_next_tracking_id, get_db, init_db, now_str
+from db import (
+    build_shipment_dict,
+    build_shipment_dicts,
+    generate_next_tracking_id,
+    get_db,
+    init_db,
+    now_str,
+)
 from security import require_roles
 from services import LIFECYCLE_STAGES, get_transition_metadata, mask_phone
 
@@ -140,7 +147,7 @@ def api_get_shipments():
     else:
         rows = conn.execute("SELECT * FROM shipments ORDER BY id ASC").fetchall()
 
-    shipments = [build_shipment_dict(conn, r) for r in rows]
+    shipments = build_shipment_dicts(conn, rows)
     next_id = generate_next_tracking_id(conn)
     conn.close()
     return jsonify({"shipments": shipments, "nextTrackingId": next_id}), 200

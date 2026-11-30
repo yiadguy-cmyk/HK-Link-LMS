@@ -315,3 +315,41 @@ def build_shipment_dict(conn, row):
     return d
 
 
+def build_shipment_dicts(conn, rows):
+    """Map many shipment rows in a single pass.
+
+    The per-row helper costs one query per shipment (N+1); this version fetches the
+    history of the whole page in batched IN queries so list endpoints stay linear.
+    """
+    shipments = []
+    for row in rows:
+        d = dict(row)
+        d["driverId"] = d["driverId"] or ""
+        d["history"] = []
+        shipments.append(d)
+
+    if not shipments:
+        return shipments
+
+    by_id = {d["id"]: d for d in shipments}
+    ids = list(by_id)
+    batch_size = 500  # stay well under SQLite's bound-parameter limit
+    for start in range(0, len(ids), batch_size):
+        batch = ids[start:start + batch_size]
+        placeholders = ",".join("?" * len(batch))
+        query = (
+            "SELECT shipmentId, stage, timestamp, location, note FROM tracking_history "
+            f"WHERE shipmentId IN ({placeholders}) ORDER BY logId ASC"
+        )
+        for log in conn.execute(query, batch):
+            by_id[log["shipmentId"]]["history"].append(
+                {
+                    "stage": log["stage"],
+                    "timestamp": log["timestamp"],
+                    "location": log["location"],
+                    "note": log["note"],
+                }
+            )
+    return shipments
+
+
