@@ -1,0 +1,32 @@
+NFR-03 usability audit (static, templates/index.html)
+==============================================================
+text nodes measured            : 263
+  font size 10px            : 7
+  font size 11px            : 36
+  font size 12px            : 133
+  font size 14px            : 47
+  font size 16px            : 14
+  font size 18px            : 12
+  font size 20px            : 8
+  font size 24px            : 6
+text below 14px                : 176 (67%)
+
+<button> elements              : 45
+  with aria-label              : 0
+<input> elements               : 12
+  with aria-label or id        : 12
+
+Interaction cost (counted from the template and route handlers):
+  driver advance a shipment    : 1 login (2 fields + submit) + 1 'Update Status' = 4 actions
+  customer track a parcel      : 1 field + 1 'Track Parcel' = 2 actions
+
+Known limitation: no user testing and no browser automation were performed;
+these figures are static proxies, not measured task times.
+
+Conclusion
+----------
+Task efficiency (target: <= 5 interactions): met, 4 actions for a driver advance.
+Legibility (internal target: text >= 14px): not met - 176 of 263 text nodes (67%)
+are declared below 14px. No aria-label is used on any of the 45 buttons. Both are
+recorded as known limitations and deferred to v2.0; fixing them changes the visual
+design, which is out of scope this close to submission.
