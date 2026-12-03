@@ -60,7 +60,8 @@ external services.
 The application tier is split into four modules with one responsibility each: `app.py`
 (routes, validation, HTTP semantics), `services.py` (lifecycle constants, transition
 metadata, masking), `db.py` (connection, schema, seeding, row mapping) and `security.py`
-(the role decorator). The boundaries are verifiable: routes contain no SQL; data access imports no web framework.
+(the role decorator). The boundaries are visible in the imports: the browser issues no SQL, the data module
+imports no web framework, and route handlers carry only parameterised queries.
 
 Reuse appears at three levels: framework level (Flask routing and sessions, Werkzeug hashing,
 SQLite foreign keys), component level (one `@require_roles` decorator on every privileged

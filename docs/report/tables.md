@@ -50,5 +50,5 @@ Paste these into the PDF after the corresponding section. They carry the detail 
 | NFR-02 Security | hashed passwords, parameterised SQL, debug off by default | all three present | code review, README |
 | NFR-03 Usability | ≤ 5 interactions per task | 4 (driver advance) | `docs/evidence/nfr-03-usability.txt` |
 | NFR-04 Privacy | contact data masked on the public API | masked | `tests/test_tracking.py` |
-| NFR-05 Maintainability | one responsibility per module, files ≤ 400 lines | 397 / 317 / 50 / 24 lines | repository |
-| NFR-06 Portability | ≤ 5 commands on a clean machine | 3 commands | README quick start |
+| NFR-05 Maintainability | one responsibility per module, files ≤ 400 lines | 398 / 355 / 50 / 24 lines | repository |
+| NFR-06 Portability | ≤ 5 set-up steps on a clean machine | 3 commands after cloning (5 steps incl. activation) | README quick start |

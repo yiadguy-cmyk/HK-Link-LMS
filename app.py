@@ -11,14 +11,8 @@ from flask import Flask, jsonify, render_template, request, send_file, session
 from werkzeug.security import check_password_hash
 
 import db
-from db import (
-    build_shipment_dict,
-    build_shipment_dicts,
-    generate_next_tracking_id,
-    get_db,
-    init_db,
-    now_str,
-)
+from db import build_shipment_dict, build_shipment_dicts, generate_next_tracking_id
+from db import get_db, init_db, now_str
 from security import require_roles
 from services import LIFECYCLE_STAGES, get_transition_metadata, mask_phone
 
