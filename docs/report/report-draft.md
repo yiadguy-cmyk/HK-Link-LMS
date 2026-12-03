@@ -65,8 +65,8 @@ metadata, masking), `db.py` (connection, schema, seeding, row mapping) and `secu
 Reuse appears at three levels: framework level (Flask routing and sessions, Werkzeug hashing,
 SQLite foreign keys), component level (one `@require_roles` decorator on every privileged
 route, one row-mapping function for list and detail views), and function level (shared
-lifecycle constants). Security rests on parameterised SQL, PBKDF2 hashes, HTTP-only cookies, masking on the
-public endpoint and a debugger disabled by default.
+lifecycle constants). Security rests on parameterised SQL, salted scrypt password hashes,
+HTTP-only cookies, masking on the public endpoint and a debugger disabled by default.
 
 ## 5. Testing
 
